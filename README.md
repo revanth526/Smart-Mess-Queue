@@ -355,7 +355,7 @@ http://localhost:5173
 The Vite development server proxies API requests to the backend.
 
 ### Application URLs
-## 🚀 Live Deployment
+## 🚀 Live Deployment on Vercel
 
 | Service | URL |
 |---|---|
