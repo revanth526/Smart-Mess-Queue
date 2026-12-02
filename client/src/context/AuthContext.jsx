@@ -1,5 +1,6 @@
 import { createContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { authApi } from '../api/auth.js';
+import { updateSocketToken } from '../services/socket.js';
 
 export const AuthContext = createContext(null);
 
@@ -23,7 +24,10 @@ export function AuthProvider({ children }) {
         // No stored token – attempt a cookie-based silent refresh.
         try {
           const result = await authApi.refresh();
-          if (!cancelled) setUser(result.user);
+          if (!cancelled) {
+            if (result?.accessToken) updateSocketToken(result.accessToken);
+            setUser(result.user);
+          }
         } catch {
           // No valid session at all – resolve immediately so login page shows.
           if (!cancelled) setUser(null);
@@ -37,9 +41,13 @@ export function AuthProvider({ children }) {
           // Token expired – attempt silent refresh before giving up.
           try {
             const result = await authApi.refresh();
-            if (!cancelled) setUser(result.user);
+            if (!cancelled) {
+              if (result?.accessToken) updateSocketToken(result.accessToken);
+              setUser(result.user);
+            }
           } catch {
             localStorage.removeItem('accessToken');
+            updateSocketToken(null);
             if (!cancelled) setUser(null);
           }
         }
@@ -57,17 +65,23 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (payload) => {
     const result = await authApi.login(payload);
+    if (result?.accessToken) updateSocketToken(result.accessToken);
     setUser(result.user);
   }, []);
 
   const register = useCallback(async (payload) => {
     const result = await authApi.register(payload);
+    if (result?.accessToken) updateSocketToken(result.accessToken);
     setUser(result.user);
   }, []);
 
   const logout = useCallback(async () => {
-    await authApi.logout();
-    setUser(null);
+    try {
+      await authApi.logout();
+    } finally {
+      updateSocketToken(null);
+      setUser(null);
+    }
   }, []);
 
   const value = useMemo(

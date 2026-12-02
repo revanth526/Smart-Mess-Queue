@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { updateSocketToken } from '../services/socket.js';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
@@ -74,6 +75,7 @@ api.interceptors.response.use(
         const response = await api.post('/auth/refresh', null, { skipAuth: true });
         const { accessToken } = response.data.data;
         localStorage.setItem('accessToken', accessToken);
+        updateSocketToken(accessToken);
         processQueue(null, accessToken);
 
         if (originalRequest.headers) {
@@ -87,6 +89,7 @@ api.interceptors.response.use(
       } catch (refreshError) {
         processQueue(refreshError, null);
         localStorage.removeItem('accessToken');
+        updateSocketToken(null);
         // Redirect to login on refresh failure
         if (typeof window !== 'undefined' && window.location?.pathname !== '/login') {
           window.location.href = '/login';

@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import {
   useMenus,
-  useMenuItems,
   useCreateMenu,
   useDeleteMenu,
   useAddDish,
   useRemoveDish,
   useGenerateTimeSlots,
+  useMenuItems,
 } from '../../hooks/useAdmin.js';
 import { MealType } from '@shared/types';
+import { AlertCircleIcon, CheckIcon, CloseIcon } from '../common/Icons.jsx';
 
 const extractErrorMessage = (err, fallback) => {
   return (
@@ -148,13 +149,13 @@ export function DailyMenuTab() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-gray-900">Daily Menus & Time Slots</h2>
-          <p className="text-sm text-gray-500">Plan menus and manage bookable dining slots</p>
+          <h2 className="text-lg font-medium text-mess-ink">Daily Menus & Time Slots</h2>
+          <p className="text-sm text-mess-inkMuted">Plan menus and manage bookable dining slots</p>
         </div>
         {!isCreatingMenu && (
           <button
             onClick={() => setIsCreatingMenu(true)}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="h-9 rounded-lg bg-mess-accent px-4 text-sm font-medium text-mess-accentInk hover:bg-mess-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mess-accent/40 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop self-start sm:self-auto"
           >
             + Create Daily Menu
           </button>
@@ -163,26 +164,31 @@ export function DailyMenuTab() {
 
       {feedbackMsg && (
         <div
-          className={`rounded-md p-4 text-sm ${
+          className={`flex items-start gap-2 rounded-lg p-3.5 text-sm border animate-fadeIn ${
             feedbackMsg.type === 'success'
-              ? 'bg-emerald-50 text-emerald-800'
-              : 'bg-red-50 text-red-800'
+              ? 'bg-mess-positiveSoft text-mess-positiveText border-mess-positive/30'
+              : 'bg-red-50 text-mess-negative border-red-200'
           }`}
         >
-          {feedbackMsg.text}
+          {feedbackMsg.type === 'success' ? (
+            <CheckIcon size={16} className="mt-0.5 shrink-0" />
+          ) : (
+            <AlertCircleIcon size={16} className="mt-0.5 shrink-0" />
+          )}
+          <span>{feedbackMsg.text}</span>
         </div>
       )}
 
       {/* Create Menu Form */}
       {isCreatingMenu && (
-        <div className="rounded-lg border border-indigo-100 bg-indigo-50/50 p-6">
-          <h3 className="text-base font-semibold text-gray-900 mb-4">Create Daily Menu</h3>
+        <div className="rounded-xl border border-mess-border bg-mess-surface p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)] animate-fadeIn">
+          <h3 className="text-base font-medium text-mess-ink mb-4">Create Daily Menu</h3>
           <form onSubmit={handleCreateMenu} className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="menu-date-input"
-                  className="block text-xs font-medium text-gray-700"
+                  className="block text-xs font-medium text-mess-inkSecondary"
                 >
                   Service Date
                 </label>
@@ -192,13 +198,13 @@ export function DailyMenuTab() {
                   value={newMenuDate}
                   onChange={(e) => setNewMenuDate(e.target.value)}
                   required
-                  className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="mt-1 block w-full h-10 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm font-mono tabular-nums text-mess-ink focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15 transition-colors duration-150"
                 />
               </div>
               <div>
                 <label
                   htmlFor="menu-meal-select"
-                  className="block text-xs font-medium text-gray-700"
+                  className="block text-xs font-medium text-mess-inkSecondary"
                 >
                   Meal Service
                 </label>
@@ -206,7 +212,7 @@ export function DailyMenuTab() {
                   id="menu-meal-select"
                   value={newMenuMealType}
                   onChange={(e) => setNewMenuMealType(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="mt-1 block w-full h-10 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm text-mess-ink focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15 transition-colors duration-150"
                 >
                   <option value={MealType.BREAKFAST}>Breakfast</option>
                   <option value={MealType.LUNCH}>Lunch</option>
@@ -217,17 +223,17 @@ export function DailyMenuTab() {
 
             {/* Select dishes from catalog */}
             <div>
-              <span className="block text-xs font-medium text-gray-700 mb-2">
+              <span className="block text-xs font-medium text-mess-inkSecondary mb-2">
                 Select Dishes from Catalog:
               </span>
               {catalogItems && catalogItems.length > 0 ? (
-                <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto rounded-md border border-gray-200 bg-white p-3 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-2.5 max-h-48 overflow-y-auto rounded-lg border border-mess-border bg-mess-bg/50 p-3 sm:grid-cols-3">
                   {catalogItems.map((item) => {
                     const checked = selectedItemIds.includes(item.id);
                     return (
                       <label
                         key={item.id}
-                        className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer"
+                        className="flex items-center gap-2 text-xs text-mess-inkSecondary cursor-pointer"
                       >
                         <input
                           type="checkbox"
@@ -239,7 +245,7 @@ export function DailyMenuTab() {
                               setSelectedItemIds(selectedItemIds.filter((id) => id !== item.id));
                             }
                           }}
-                          className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          className="rounded border-mess-border text-mess-accent focus:ring-mess-accent accent-[#F28C28]"
                         />
                         <span>
                           {item.name} {item.category && `(${item.category})`}
@@ -249,7 +255,7 @@ export function DailyMenuTab() {
                   })}
                 </div>
               ) : (
-                <p className="text-xs text-gray-500 italic">
+                <p className="text-xs text-mess-inkMuted">
                   No catalog items available. You can add dishes manually later.
                 </p>
               )}
@@ -259,14 +265,14 @@ export function DailyMenuTab() {
               <button
                 type="submit"
                 disabled={createMenuMutation.isPending}
-                className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="h-9 rounded-lg bg-mess-accent px-4 text-sm font-medium text-mess-accentInk hover:bg-mess-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mess-accent/40 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop disabled:opacity-50"
               >
                 Create & Generate Slots
               </button>
               <button
                 type="button"
                 onClick={() => setIsCreatingMenu(false)}
-                className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="h-9 rounded-lg border border-mess-border bg-mess-surface px-4 text-sm font-medium text-mess-inkSecondary hover:bg-mess-raised hover:text-mess-ink transition-colors duration-150"
               >
                 Cancel
               </button>
@@ -276,9 +282,12 @@ export function DailyMenuTab() {
       )}
 
       {/* Filter by Date & Meal */}
-      <div className="flex flex-wrap items-center gap-4 bg-white p-4 rounded-lg border border-gray-200">
+      <div className="flex flex-wrap items-center gap-4 bg-mess-surface p-4 rounded-xl border border-mess-border shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
         <div>
-          <label htmlFor="filter-date-input" className="block text-xs font-medium text-gray-600">
+          <label
+            htmlFor="filter-date-input"
+            className="block text-xs font-medium text-mess-inkSecondary"
+          >
             Filter Date
           </label>
           <input
@@ -286,18 +295,21 @@ export function DailyMenuTab() {
             type="date"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="mt-1 rounded border border-gray-300 px-2 py-1 text-sm focus:border-indigo-500 focus:outline-none"
+            className="mt-1 h-9 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm font-mono tabular-nums text-mess-ink focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
           />
         </div>
         <div>
-          <label htmlFor="filter-meal-select" className="block text-xs font-medium text-gray-600">
+          <label
+            htmlFor="filter-meal-select"
+            className="block text-xs font-medium text-mess-inkSecondary"
+          >
             Meal Service
           </label>
           <select
             id="filter-meal-select"
             value={selectedMealType}
             onChange={(e) => setSelectedMealType(e.target.value)}
-            className="mt-1 rounded border border-gray-300 px-2 py-1 text-sm focus:border-indigo-500 focus:outline-none"
+            className="mt-1 h-9 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm text-mess-ink focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
           >
             <option value="">All Meals</option>
             <option value={MealType.BREAKFAST}>Breakfast</option>
@@ -309,38 +321,58 @@ export function DailyMenuTab() {
 
       {/* Menus List */}
       {loadingMenus ? (
-        <div className="p-8 text-center text-gray-500">Loading menus...</div>
+        <div className="space-y-4 animate-pulse">
+          {[...Array(2)].map((_, i) => (
+            <div
+              key={i}
+              className="rounded-xl border border-mess-border bg-mess-surface p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)] space-y-4"
+            >
+              <div className="flex items-center gap-3 border-b border-mess-border pb-4">
+                <div className="h-6 w-24 rounded-md bg-mess-raised" />
+                <div className="h-5 w-48 rounded bg-mess-raised" />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <div className="h-7 w-28 rounded-md bg-mess-raised/70" />
+                <div className="h-7 w-32 rounded-md bg-mess-raised/70" />
+                <div className="h-7 w-24 rounded-md bg-mess-raised/70" />
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-6 pt-2">
+                {[...Array(6)].map((__, j) => (
+                  <div key={j} className="h-12 rounded-lg bg-mess-bg/70 border border-mess-border" />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       ) : menus && menus.length > 0 ? (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {menus.map((menu) => {
             const isAddingDish = addingDishMenuId === menu.id;
 
             return (
               <div
                 key={menu.id}
-                className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm"
+                className="rounded-xl border border-mess-border bg-mess-surface p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)]"
               >
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-gray-100 pb-4">
-                  <div>
-                    <div className="flex items-center gap-3">
-                      <span className="rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 uppercase">
-                        {menu.mealType}
-                      </span>
-                      <h3 className="text-base font-semibold text-gray-900">
-                        {new Date(menu.date).toLocaleDateString(undefined, {
-                          weekday: 'long',
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                        })}
-                      </h3>
-                    </div>
-                  </div>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-mess-border pb-4">
                   <div className="flex items-center gap-3">
+                    <span className="rounded-md bg-mess-raised border border-mess-border px-2.5 py-1 text-xs font-medium text-mess-ink">
+                      {menu.mealType}
+                    </span>
+                    <h3 className="text-base font-medium text-mess-ink">
+                      {new Date(menu.date).toLocaleDateString(undefined, {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </h3>
+                  </div>
+                  <div className="flex items-center gap-4">
                     <button
                       onClick={() => handleGenerateSlots(menu.id)}
                       disabled={generateSlotsMutation.isPending}
-                      className="text-xs font-medium text-indigo-600 hover:text-indigo-800"
+                      className="text-xs font-medium text-mess-accentText hover:text-mess-accentInk transition-colors"
                     >
                       Regenerate Slots
                     </button>
@@ -351,7 +383,7 @@ export function DailyMenuTab() {
                           `${menu.mealType} on ${new Date(menu.date).toLocaleDateString()}`,
                         )
                       }
-                      className="text-xs font-medium text-red-600 hover:text-red-800"
+                      className="text-xs font-medium text-mess-negative hover:opacity-80 transition-opacity"
                     >
                       Delete Menu
                     </button>
@@ -361,13 +393,11 @@ export function DailyMenuTab() {
                 {/* Dishes Section */}
                 <div className="mt-4">
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                      Dishes
-                    </h4>
+                    <h4 className="text-xs font-medium text-mess-inkMuted">Dishes</h4>
                     {!isAddingDish && (
                       <button
                         onClick={() => setAddingDishMenuId(menu.id)}
-                        className="text-xs font-medium text-indigo-600 hover:text-indigo-800"
+                        className="text-xs font-medium text-mess-accentText hover:text-mess-accentInk transition-colors"
                       >
                         + Add Dish
                       </button>
@@ -377,7 +407,7 @@ export function DailyMenuTab() {
                   {isAddingDish && (
                     <form
                       onSubmit={(e) => handleAddDish(e, menu.id)}
-                      className="mb-4 rounded-md bg-gray-50 p-3 space-y-3"
+                      className="mb-4 rounded-lg bg-mess-bg/70 border border-mess-border p-3 space-y-3"
                     >
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                         <input
@@ -386,14 +416,14 @@ export function DailyMenuTab() {
                           value={dishName}
                           onChange={(e) => setDishName(e.target.value)}
                           required
-                          className="rounded border border-gray-300 px-2 py-1 text-xs"
+                          className="h-8 rounded-md border border-mess-border bg-mess-surface px-2.5 text-xs text-mess-ink focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
                         />
                         <input
                           type="text"
                           placeholder="Category (optional)"
                           value={dishCategory}
                           onChange={(e) => setDishCategory(e.target.value)}
-                          className="rounded border border-gray-300 px-2 py-1 text-xs"
+                          className="h-8 rounded-md border border-mess-border bg-mess-surface px-2.5 text-xs text-mess-ink focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
                         />
                         <input
                           type="number"
@@ -402,21 +432,21 @@ export function DailyMenuTab() {
                           onChange={(e) =>
                             setDishServingGrams(e.target.value ? Number(e.target.value) : '')
                           }
-                          className="rounded border border-gray-300 px-2 py-1 text-xs"
+                          className="h-8 rounded-md border border-mess-border bg-mess-surface px-2.5 text-xs font-mono tabular-nums text-mess-ink focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
                         />
                       </div>
                       <div className="flex gap-2">
                         <button
                           type="submit"
                           disabled={addDishMutation.isPending}
-                          className="rounded bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-700"
+                          className="h-7 rounded-md bg-mess-accent px-3 text-xs font-medium text-mess-accentInk hover:bg-mess-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mess-accent/40 transition-colors"
                         >
                           Save Dish
                         </button>
                         <button
                           type="button"
                           onClick={() => setAddingDishMenuId(null)}
-                          className="rounded border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100"
+                          className="h-7 rounded-md border border-mess-border bg-mess-surface px-3 text-xs font-medium text-mess-inkSecondary hover:bg-mess-raised transition-colors"
                         >
                           Cancel
                         </button>
@@ -429,30 +459,33 @@ export function DailyMenuTab() {
                       {menu.dishes.map((dish) => (
                         <div
                           key={dish.id}
-                          className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs text-gray-700"
+                          className="inline-flex items-center gap-2 rounded-md border border-mess-border bg-mess-raised/60 px-2.5 py-1 text-xs text-mess-inkSecondary"
                         >
-                          <span className="font-medium text-gray-900">{dish.dishName}</span>
+                          <span className="font-medium text-mess-ink">{dish.dishName}</span>
                           {dish.servingGrams && (
-                            <span className="text-gray-400">({dish.servingGrams}g)</span>
+                            <span className="font-mono text-mess-inkMuted tabular-nums">
+                              ({dish.servingGrams}g)
+                            </span>
                           )}
                           <button
                             onClick={() => handleRemoveDish(menu.id, dish.id, dish.dishName)}
-                            className="text-gray-400 hover:text-red-600"
+                            className="text-mess-inkMuted hover:text-mess-negative transition-colors"
                             title="Remove dish"
+                            aria-label={`Remove ${dish.dishName}`}
                           >
-                            ×
+                            <CloseIcon size={12} />
                           </button>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-gray-400 italic">No dishes added yet.</p>
+                    <p className="text-xs text-mess-inkMuted">No dishes added yet.</p>
                   )}
                 </div>
 
                 {/* Time Slots Section */}
-                <div className="mt-6 border-t border-gray-100 pt-4">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+                <div className="mt-6 border-t border-mess-border pt-4">
+                  <h4 className="text-xs font-medium text-mess-inkMuted mb-2.5">
                     Bookable Time Slots
                   </h4>
                   {menu.slots && menu.slots.length > 0 ? (
@@ -472,16 +505,14 @@ export function DailyMenuTab() {
                         return (
                           <div
                             key={slot.id}
-                            className="rounded-md border border-gray-200 bg-gray-50 p-2 text-center text-xs"
+                            className="rounded-lg border border-mess-border bg-mess-bg/60 p-2.5 text-center text-xs"
                           >
-                            <span className="font-semibold text-gray-800">
+                            <span className="font-mono font-medium tabular-nums text-mess-ink">
                               {start} – {end}
                             </span>
-                            <div className="mt-1 text-[11px] text-gray-500">
-                              Cap:{' '}
-                              <span className="font-medium text-gray-700">{slot.capacity}</span> |
-                              Booked:{' '}
-                              <span className="font-medium text-indigo-600">
+                            <div className="mt-1 text-[11px] text-mess-inkMuted font-mono tabular-nums">
+                              Cap: <span className="text-mess-ink">{slot.capacity}</span> · Booked:{' '}
+                              <span className="text-mess-accentText font-medium">
                                 {slot.currentBookings}
                               </span>
                             </div>
@@ -490,8 +521,8 @@ export function DailyMenuTab() {
                       })}
                     </div>
                   ) : (
-                    <p className="text-xs text-gray-400 italic">
-                      No slots generated. Click "Regenerate Slots" above.
+                    <p className="text-xs text-mess-inkMuted">
+                      No slots generated. Click &ldquo;Regenerate Slots&rdquo; above.
                     </p>
                   )}
                 </div>
@@ -500,11 +531,10 @@ export function DailyMenuTab() {
           })}
         </div>
       ) : (
-        <div className="rounded-lg border border-dashed border-gray-300 p-8 text-center text-gray-500">
-          No menus scheduled for this date. Click "+ Create Daily Menu" to set up a meal service.
+        <div className="rounded-xl border border-dashed border-mess-border bg-mess-surface p-12 text-center text-sm text-mess-inkMuted">
+          No menus found for the selected filter. Create one above.
         </div>
       )}
     </div>
   );
 }
-

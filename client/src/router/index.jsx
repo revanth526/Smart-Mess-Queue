@@ -14,8 +14,8 @@ const StudentBookingPage = lazy(() => import('../pages/StudentBookingPage.jsx'))
 /** Full-screen spinner used while a page chunk is loading. */
 function PageLoader() {
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
+    <div className="flex min-h-screen items-center justify-center bg-mess-bg">
+      <div className="h-8 w-8 animate-spin rounded-full border-4 border-mess-accent border-t-transparent" />
     </div>
   );
 }
@@ -29,8 +29,8 @@ function RootRedirect() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-mess-bg">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-mess-accent border-t-transparent" />
       </div>
     );
   }
@@ -55,8 +55,8 @@ function GuestRoute({ children }) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-mess-bg">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-mess-accent border-t-transparent" />
       </div>
     );
   }

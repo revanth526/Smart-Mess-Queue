@@ -10,8 +10,8 @@ export function ProtectedRoute({ allowedRoles, redirectTo = '/login' }) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-mess-bg">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-mess-accent border-t-transparent" />
       </div>
     );
   }

@@ -5,6 +5,7 @@ import {
   useToggleMenuItemStatus,
   useDeleteMenuItem,
 } from '../../hooks/useAdmin.js';
+import { AlertCircleIcon, CheckIcon } from '../common/Icons.jsx';
 
 export function MenuItemsTab() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -75,13 +76,15 @@ export function MenuItemsTab() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-gray-900">Menu Items Catalog</h2>
-          <p className="text-sm text-gray-500">Master dish list used to construct daily menus</p>
+          <h2 className="text-lg font-medium text-mess-ink">Menu Items Catalog</h2>
+          <p className="text-sm text-mess-inkMuted">
+            Master dish list used to construct daily menus
+          </p>
         </div>
         {!isCreating && (
           <button
             onClick={() => setIsCreating(true)}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="h-9 rounded-lg bg-mess-accent px-4 text-sm font-medium text-mess-accentInk hover:bg-mess-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mess-accent/40 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop self-start sm:self-auto"
           >
             + Add Menu Item
           </button>
@@ -90,23 +93,28 @@ export function MenuItemsTab() {
 
       {feedbackMsg && (
         <div
-          className={`rounded-md p-4 text-sm ${
+          className={`flex items-start gap-2 rounded-lg p-3.5 text-sm border animate-fadeIn ${
             feedbackMsg.type === 'success'
-              ? 'bg-emerald-50 text-emerald-800'
-              : 'bg-red-50 text-red-800'
+              ? 'bg-mess-positiveSoft text-mess-positiveText border-mess-positive/30'
+              : 'bg-red-50 text-mess-negative border-red-200'
           }`}
         >
-          {feedbackMsg.text}
+          {feedbackMsg.type === 'success' ? (
+            <CheckIcon size={16} className="mt-0.5 shrink-0" />
+          ) : (
+            <AlertCircleIcon size={16} className="mt-0.5 shrink-0" />
+          )}
+          <span>{feedbackMsg.text}</span>
         </div>
       )}
 
       {isCreating && (
-        <div className="rounded-lg border border-indigo-100 bg-indigo-50/50 p-6">
-          <h3 className="text-base font-semibold text-gray-900 mb-4">Create New Catalog Dish</h3>
+        <div className="rounded-xl border border-mess-border bg-mess-surface p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)] animate-fadeIn">
+          <h3 className="text-base font-medium text-mess-ink mb-4">Create New Catalog Dish</h3>
           <form onSubmit={handleCreate} className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
-                <label htmlFor="dish-name" className="block text-xs font-medium text-gray-700">
+                <label htmlFor="dish-name" className="block text-xs font-medium text-mess-inkSecondary">
                   Dish Name *
                 </label>
                 <input
@@ -116,11 +124,14 @@ export function MenuItemsTab() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
-                  className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="mt-1 block w-full h-10 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm text-mess-ink placeholder:text-mess-inkMuted focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15 transition-colors duration-150"
                 />
               </div>
               <div>
-                <label htmlFor="dish-category" className="block text-xs font-medium text-gray-700">
+                <label
+                  htmlFor="dish-category"
+                  className="block text-xs font-medium text-mess-inkSecondary"
+                >
                   Category
                 </label>
                 <input
@@ -129,13 +140,13 @@ export function MenuItemsTab() {
                   placeholder="e.g. Main Course, Dessert, Dal"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="mt-1 block w-full h-10 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm text-mess-ink placeholder:text-mess-inkMuted focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15 transition-colors duration-150"
                 />
               </div>
               <div>
                 <label
                   htmlFor="dish-serving-grams"
-                  className="block text-xs font-medium text-gray-700"
+                  className="block text-xs font-medium text-mess-inkSecondary"
                 >
                   Standard Serving (grams)
                 </label>
@@ -146,7 +157,7 @@ export function MenuItemsTab() {
                   placeholder="150"
                   value={servingGrams}
                   onChange={(e) => setServingGrams(e.target.value ? Number(e.target.value) : '')}
-                  className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="mt-1 block w-full h-10 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm font-mono tabular-nums text-mess-ink placeholder:text-mess-inkMuted focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15 transition-colors duration-150"
                 />
               </div>
             </div>
@@ -154,14 +165,14 @@ export function MenuItemsTab() {
               <button
                 type="submit"
                 disabled={createMutation.isPending}
-                className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="h-9 rounded-lg bg-mess-accent px-4 text-sm font-medium text-mess-accentInk hover:bg-mess-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mess-accent/40 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop disabled:opacity-50"
               >
                 Create Item
               </button>
               <button
                 type="button"
                 onClick={() => setIsCreating(false)}
-                className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="h-9 rounded-lg border border-mess-border bg-mess-surface px-4 text-sm font-medium text-mess-inkSecondary hover:bg-mess-raised hover:text-mess-ink transition-colors duration-150"
               >
                 Cancel
               </button>
@@ -181,56 +192,77 @@ export function MenuItemsTab() {
           placeholder="Search catalog dishes by name..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full max-w-sm rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+          className="w-full max-w-sm h-10 rounded-lg border border-mess-border bg-mess-surface px-3.5 text-sm text-mess-ink placeholder:text-mess-inkMuted focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15 transition-colors duration-150"
         />
       </div>
 
       {/* Items Table */}
-      <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-xl border border-mess-border bg-mess-surface shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
         {isLoading ? (
-          <div className="p-8 text-center text-gray-500">Loading catalog...</div>
+          <div className="divide-y divide-mess-border animate-pulse">
+            <div className="h-10 bg-mess-raised/70" />
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="flex items-center justify-between px-6 py-4 gap-4">
+                <div className="h-4 w-40 rounded bg-mess-raised" />
+                <div className="h-4 w-24 rounded bg-mess-raised/70" />
+                <div className="h-4 w-16 rounded bg-mess-raised/70" />
+                <div className="h-5 w-20 rounded-md bg-mess-raised/70" />
+                <div className="h-4 w-24 rounded bg-mess-raised/70" />
+              </div>
+            ))}
+          </div>
         ) : error ? (
-          <div className="p-8 text-center text-red-500">Failed to load items.</div>
+          <div className="p-8 text-center text-sm text-mess-negative">Failed to load items.</div>
         ) : items && items.length > 0 ? (
-          <table className="min-w-full divide-y divide-gray-200 text-sm">
-            <thead className="bg-gray-50">
+          <table className="min-w-full divide-y divide-mess-border text-sm">
+            <thead className="bg-mess-raised/70">
               <tr>
-                <th className="px-6 py-3 text-left font-semibold text-gray-900">Dish Name</th>
-                <th className="px-6 py-3 text-left font-semibold text-gray-900">Category</th>
-                <th className="px-6 py-3 text-left font-semibold text-gray-900">Default Serving</th>
-                <th className="px-6 py-3 text-left font-semibold text-gray-900">Status</th>
-                <th className="px-6 py-3 text-right font-semibold text-gray-900">Actions</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-mess-inkSecondary">
+                  Dish Name
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-mess-inkSecondary">
+                  Category
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-mess-inkSecondary">
+                  Default Serving
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-mess-inkSecondary">
+                  Status
+                </th>
+                <th className="px-6 py-3 text-right text-xs font-medium text-mess-inkSecondary">
+                  Actions
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-mess-border">
               {items.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 font-medium text-gray-900">{item.name}</td>
-                  <td className="px-6 py-4 text-gray-600">{item.category || '—'}</td>
-                  <td className="px-6 py-4 text-gray-600">
+                <tr key={item.id} className="hover:bg-mess-raised/35 transition-colors duration-150">
+                  <td className="px-6 py-3.5 font-medium text-mess-ink">{item.name}</td>
+                  <td className="px-6 py-3.5 text-mess-inkSecondary">{item.category || '—'}</td>
+                  <td className="px-6 py-3.5 text-mess-inkSecondary font-mono tabular-nums">
                     {item.defaultServingGrams ? `${item.defaultServingGrams} g` : '—'}
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-6 py-3.5">
                     <span
-                      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${
+                      className={`inline-flex rounded-md border px-2 py-0.5 text-xs font-medium ${
                         item.isAvailable
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-gray-100 text-gray-800'
+                          ? 'bg-mess-positiveSoft text-mess-positiveText border-mess-positive/30'
+                          : 'bg-mess-raised text-mess-inkMuted border-mess-border'
                       }`}
                     >
                       {item.isAvailable ? 'Available' : 'Inactive'}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-right space-x-3">
+                  <td className="px-6 py-3.5 text-right space-x-3 whitespace-nowrap">
                     <button
                       onClick={() => handleToggle(item.id, item.isAvailable)}
-                      className="text-xs font-medium text-indigo-600 hover:text-indigo-900"
+                      className="text-xs font-medium text-mess-accentText hover:text-mess-accentInk transition-colors"
                     >
                       {item.isAvailable ? 'Deactivate' : 'Activate'}
                     </button>
                     <button
                       onClick={() => handleDelete(item.id, item.name)}
-                      className="text-xs font-medium text-red-600 hover:text-red-900"
+                      className="text-xs font-medium text-mess-negative hover:opacity-80 transition-opacity"
                     >
                       Delete
                     </button>
@@ -240,10 +272,11 @@ export function MenuItemsTab() {
             </tbody>
           </table>
         ) : (
-          <div className="p-8 text-center text-gray-500">No menu items found. Add one above!</div>
+          <div className="p-8 text-center text-sm text-mess-inkMuted">
+            No menu items found. Add one above.
+          </div>
         )}
       </div>
     </div>
   );
 }
-

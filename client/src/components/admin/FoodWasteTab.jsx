@@ -8,6 +8,7 @@ import {
 import { useMessConfig } from '../../hooks/useAdmin.js';
 import { MealType } from '@shared/types';
 import { FoodWasteCharts } from './charts/FoodWasteCharts.jsx';
+import { AlertCircleIcon, CheckIcon } from '../common/Icons.jsx';
 
 export function FoodWasteTab() {
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -158,71 +159,87 @@ export function FoodWasteTab() {
       <div>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Food Waste & Production Analytics</h2>
-            <p className="text-sm text-gray-500">
+            <h2 className="text-lg font-medium text-mess-ink">Food Waste & Production Analytics</h2>
+            <p className="text-sm text-mess-inkMuted">
               Deterministic metrics derived from physical meal service preparation and waste logs.
             </p>
           </div>
         </div>
 
         {loadingAnalytics ? (
-          <div className="p-8 text-center text-sm text-gray-500">Loading analytics metrics...</div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 animate-pulse">
+            {[...Array(6)].map((_, i) => (
+              <div
+                key={i}
+                className="h-24 rounded-xl border border-mess-border bg-mess-surface p-4 shadow-[0_1px_2px_rgba(29,41,57,0.05)]"
+              >
+                <div className="h-3 w-20 rounded bg-mess-raised" />
+                <div className="mt-3 h-6 w-16 rounded bg-mess-raised" />
+              </div>
+            ))}
+          </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-              <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Prepared Food
-              </span>
-              <p data-testid="stat-prepared" className="mt-1 text-2xl font-bold text-gray-900">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="rounded-xl border border-mess-border bg-mess-surface p-4 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+              <span className="text-xs font-medium text-mess-inkMuted">Prepared Food</span>
+              <p
+                data-testid="stat-prepared"
+                className="mt-1.5 text-2xl font-medium font-mono tabular-nums text-mess-ink"
+              >
                 {analytics?.summary.totalPreparedKg ?? 0}{' '}
-                <span className="text-sm font-normal text-gray-500">kg</span>
+                <span className="text-xs font-normal text-mess-inkMuted">kg</span>
               </p>
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-              <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Served Food
-              </span>
-              <p data-testid="stat-served" className="mt-1 text-2xl font-bold text-green-600">
+            <div className="rounded-xl border border-mess-border bg-mess-surface p-4 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+              <span className="text-xs font-medium text-mess-inkMuted">Served Food</span>
+              <p
+                data-testid="stat-served"
+                className="mt-1.5 text-2xl font-medium font-mono tabular-nums text-mess-positiveText"
+              >
                 {analytics?.summary.totalServedKg ?? 0}{' '}
-                <span className="text-sm font-normal text-gray-500">kg</span>
+                <span className="text-xs font-normal text-mess-inkMuted">kg</span>
               </p>
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-              <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Wasted Food
-              </span>
-              <p data-testid="stat-wasted" className="mt-1 text-2xl font-bold text-red-600">
+            <div className="rounded-xl border border-mess-border bg-mess-surface p-4 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+              <span className="text-xs font-medium text-mess-inkMuted">Wasted Food</span>
+              <p
+                data-testid="stat-wasted"
+                className="mt-1.5 text-2xl font-medium font-mono tabular-nums text-mess-negative"
+              >
                 {analytics?.summary.totalWastedKg ?? 0}{' '}
-                <span className="text-sm font-normal text-gray-500">kg</span>
+                <span className="text-xs font-normal text-mess-inkMuted">kg</span>
               </p>
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-              <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Remaining Food
-              </span>
-              <p data-testid="stat-remaining" className="mt-1 text-2xl font-bold text-amber-600">
+            <div className="rounded-xl border border-mess-border bg-mess-surface p-4 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+              <span className="text-xs font-medium text-mess-inkMuted">Remaining Food</span>
+              <p
+                data-testid="stat-remaining"
+                className="mt-1.5 text-2xl font-medium font-mono tabular-nums text-mess-warning"
+              >
                 {analytics?.summary.totalRemainingKg ?? 0}{' '}
-                <span className="text-sm font-normal text-gray-500">kg</span>
+                <span className="text-xs font-normal text-mess-inkMuted">kg</span>
               </p>
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-              <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Waste Rate
-              </span>
-              <p data-testid="stat-waste-pct" className="mt-1 text-2xl font-bold text-indigo-600">
+            <div className="rounded-xl border border-mess-border bg-mess-surface p-4 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+              <span className="text-xs font-medium text-mess-inkMuted">Waste Rate</span>
+              <p
+                data-testid="stat-waste-pct"
+                className="mt-1.5 text-2xl font-medium font-mono tabular-nums text-mess-accentText"
+              >
                 {analytics?.summary.wastePercentage ?? 0}%
               </p>
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-              <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Meal Records
-              </span>
-              <p data-testid="stat-records" className="mt-1 text-2xl font-bold text-gray-700">
+            <div className="rounded-xl border border-mess-border bg-mess-surface p-4 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+              <span className="text-xs font-medium text-mess-inkMuted">Meal Records</span>
+              <p
+                data-testid="stat-records"
+                className="mt-1.5 text-2xl font-medium font-mono tabular-nums text-mess-ink"
+              >
                 {analytics?.summary.recordCount ?? 0}
               </p>
             </div>
@@ -232,38 +249,38 @@ export function FoodWasteTab() {
 
       {/* ── SECTION 2: Food Waste Breakdown (By Meal Type) ── */}
       {analytics && analytics.byMeal.length > 0 && (
-        <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-          <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wider mb-3">
+        <div className="rounded-xl border border-mess-border bg-mess-surface p-5 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+          <h3 className="text-xs font-medium text-mess-inkMuted mb-3">
             Waste Breakdown by Meal Session
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {analytics.byMeal.map((m) => (
               <div
                 key={m.mealType}
-                className="rounded-md border border-gray-100 bg-gray-50 p-3.5 space-y-1 text-sm"
+                className="rounded-lg border border-mess-border bg-mess-bg/60 p-4 space-y-1.5 text-sm"
               >
-                <div className="flex justify-between items-center font-semibold text-gray-800">
+                <div className="flex justify-between items-center font-medium text-mess-ink">
                   <span>{m.mealType}</span>
-                  <span className="rounded bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700 font-bold">
+                  <span className="rounded-md bg-mess-raised border border-mess-border px-2 py-0.5 text-xs font-mono tabular-nums text-mess-accentText">
                     {m.wastePercentage}% Waste
                   </span>
                 </div>
-                <div className="text-xs text-gray-600 space-y-0.5 pt-1">
+                <div className="text-xs text-mess-inkSecondary space-y-1 pt-1 font-mono tabular-nums">
                   <div className="flex justify-between">
-                    <span>Prepared:</span>
-                    <span className="font-medium text-gray-900">{m.totalPreparedKg} kg</span>
+                    <span className="font-sans text-mess-inkMuted">Prepared:</span>
+                    <span className="font-medium text-mess-ink">{m.totalPreparedKg} kg</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Served:</span>
-                    <span className="font-medium text-green-700">{m.totalServedKg} kg</span>
+                    <span className="font-sans text-mess-inkMuted">Served:</span>
+                    <span className="font-medium text-mess-positiveText">{m.totalServedKg} kg</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Wasted:</span>
-                    <span className="font-medium text-red-700">{m.totalWastedKg} kg</span>
+                    <span className="font-sans text-mess-inkMuted">Wasted:</span>
+                    <span className="font-medium text-mess-negative">{m.totalWastedKg} kg</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Remaining:</span>
-                    <span className="font-medium text-amber-700">{m.totalRemainingKg} kg</span>
+                    <span className="font-sans text-mess-inkMuted">Remaining:</span>
+                    <span className="font-medium text-mess-warning">{m.totalRemainingKg} kg</span>
                   </div>
                 </div>
               </div>
@@ -280,13 +297,13 @@ export function FoodWasteTab() {
       />
 
       {/* ── SECTION 3: Log / Update Food Waste Form ── */}
-      <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-mess-border bg-mess-surface p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-base font-bold text-gray-900">
+            <h3 className="text-base font-medium text-mess-ink">
               {editingLogId ? 'Update Food Service Log' : 'Log Food Preparation & Waste'}
             </h3>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-mess-inkMuted">
               Record verified kilograms for the meal service. Authoritative calculations are
               enforced server-side.
             </p>
@@ -294,7 +311,7 @@ export function FoodWasteTab() {
           {editingLogId && (
             <button
               onClick={handleCancelEdit}
-              className="text-xs text-gray-500 hover:text-gray-700 underline"
+              className="text-xs text-mess-inkSecondary hover:text-mess-ink underline"
             >
               Cancel Edit
             </button>
@@ -303,13 +320,18 @@ export function FoodWasteTab() {
 
         {feedbackMsg && (
           <div
-            className={`mb-4 rounded-md p-3 text-sm font-medium ${
+            className={`mb-4 flex items-start gap-2 rounded-lg p-3 text-sm border animate-fadeIn ${
               feedbackMsg.type === 'success'
-                ? 'bg-green-50 text-green-800 border border-green-200'
-                : 'bg-red-50 text-red-800 border border-red-200'
+                ? 'bg-mess-positiveSoft text-mess-positiveText border-mess-positive/30'
+                : 'bg-red-50 text-mess-negative border-red-200'
             }`}
           >
-            {feedbackMsg.text}
+            {feedbackMsg.type === 'success' ? (
+              <CheckIcon size={16} className="mt-0.5 shrink-0" />
+            ) : (
+              <AlertCircleIcon size={16} className="mt-0.5 shrink-0" />
+            )}
+            <span>{feedbackMsg.text}</span>
           </div>
         )}
 
@@ -318,7 +340,7 @@ export function FoodWasteTab() {
             <div>
               <label
                 htmlFor="service-date-input"
-                className="block text-xs font-semibold text-gray-700 mb-1"
+                className="block text-xs font-medium text-mess-inkSecondary mb-1"
               >
                 Service Date
               </label>
@@ -329,7 +351,7 @@ export function FoodWasteTab() {
                 disabled={Boolean(editingLogId)}
                 value={formDate}
                 onChange={(e) => setFormDate(e.target.value)}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-100 disabled:text-gray-500"
+                className="w-full h-10 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm font-mono tabular-nums text-mess-ink focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15 disabled:bg-mess-raised disabled:text-mess-inkMuted"
                 required
               />
             </div>
@@ -337,7 +359,7 @@ export function FoodWasteTab() {
             <div>
               <label
                 htmlFor="meal-session-select"
-                className="block text-xs font-semibold text-gray-700 mb-1"
+                className="block text-xs font-medium text-mess-inkSecondary mb-1"
               >
                 Meal Session
               </label>
@@ -347,7 +369,7 @@ export function FoodWasteTab() {
                 disabled={Boolean(editingLogId)}
                 value={formMealType}
                 onChange={(e) => setFormMealType(e.target.value)}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-100 disabled:text-gray-500"
+                className="w-full h-10 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm text-mess-ink focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15 disabled:bg-mess-raised disabled:text-mess-inkMuted"
               >
                 <option value={MealType.BREAKFAST}>BREAKFAST</option>
                 <option value={MealType.LUNCH}>LUNCH</option>
@@ -358,7 +380,7 @@ export function FoodWasteTab() {
             <div>
               <label
                 htmlFor="prepared-kg-input"
-                className="block text-xs font-semibold text-gray-700 mb-1"
+                className="block text-xs font-medium text-mess-inkSecondary mb-1"
               >
                 Prepared (kg)
               </label>
@@ -371,7 +393,7 @@ export function FoodWasteTab() {
                 placeholder="e.g. 100"
                 value={preparedKg}
                 onChange={(e) => setPreparedKg(e.target.value === '' ? '' : Number(e.target.value))}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full h-10 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm font-mono tabular-nums text-mess-ink focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
                 required
               />
             </div>
@@ -379,7 +401,7 @@ export function FoodWasteTab() {
             <div>
               <label
                 htmlFor="served-kg-input"
-                className="block text-xs font-semibold text-gray-700 mb-1"
+                className="block text-xs font-medium text-mess-inkSecondary mb-1"
               >
                 Served (kg)
               </label>
@@ -392,7 +414,7 @@ export function FoodWasteTab() {
                 placeholder="e.g. 80"
                 value={servedKg}
                 onChange={(e) => setServedKg(e.target.value === '' ? '' : Number(e.target.value))}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full h-10 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm font-mono tabular-nums text-mess-ink focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
                 required
               />
             </div>
@@ -400,7 +422,7 @@ export function FoodWasteTab() {
             <div>
               <label
                 htmlFor="wasted-kg-input"
-                className="block text-xs font-semibold text-gray-700 mb-1"
+                className="block text-xs font-medium text-mess-inkSecondary mb-1"
               >
                 Wasted (kg)
               </label>
@@ -413,7 +435,7 @@ export function FoodWasteTab() {
                 placeholder="e.g. 10"
                 value={wastedKg}
                 onChange={(e) => setWastedKg(e.target.value === '' ? '' : Number(e.target.value))}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full h-10 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm font-mono tabular-nums text-mess-ink focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
                 required
               />
             </div>
@@ -422,22 +444,24 @@ export function FoodWasteTab() {
           {/* Interactive Live Calculation Preview Banner */}
           {(preparedKg !== '' || servedKg !== '' || wastedKg !== '') && (
             <div
-              className={`rounded-md p-3 text-xs flex flex-wrap items-center justify-between gap-3 ${
+              className={`rounded-lg p-3 text-xs flex flex-wrap items-center justify-between gap-3 border ${
                 hasInvariantError
-                  ? 'bg-red-50 text-red-700 border border-red-200'
-                  : 'bg-indigo-50 text-indigo-900 border border-indigo-100'
+                  ? 'bg-red-50 text-mess-negative border-red-200'
+                  : 'bg-mess-raised/70 text-mess-ink border-mess-border'
               }`}
             >
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 font-mono tabular-nums">
                 <span>
-                  <strong>Preview Remaining:</strong> {previewRemaining} kg
+                  <strong className="font-sans font-medium">Preview Remaining:</strong>{' '}
+                  {previewRemaining} kg
                 </span>
                 <span>
-                  <strong>Preview Waste Rate:</strong> {previewWastePct}%
+                  <strong className="font-sans font-medium">Preview Waste Rate:</strong>{' '}
+                  {previewWastePct}%
                 </span>
               </div>
               {hasInvariantError && (
-                <span className="font-semibold text-red-600">
+                <span className="font-medium text-mess-negative">
                   Invalid: Served ({numServ}kg) + Wasted ({numWast}kg) exceeds Prepared ({numPrep}
                   kg)
                 </span>
@@ -446,16 +470,20 @@ export function FoodWasteTab() {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
+            <label
+              htmlFor="waste-notes-input"
+              className="block text-xs font-medium text-mess-inkSecondary mb-1"
+            >
               Operational Notes (Optional)
             </label>
             <input
+              id="waste-notes-input"
               type="text"
               maxLength={500}
               placeholder="e.g. Higher turnout due to campus festival, extra rice prepared."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full h-10 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm text-mess-ink placeholder:text-mess-inkMuted focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
             />
           </div>
 
@@ -464,7 +492,7 @@ export function FoodWasteTab() {
               <button
                 type="button"
                 onClick={handleCancelEdit}
-                className="rounded-md border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                className="h-9 rounded-lg border border-mess-border bg-mess-surface px-4 text-xs font-medium text-mess-inkSecondary hover:bg-mess-raised transition-colors"
               >
                 Cancel
               </button>
@@ -474,7 +502,7 @@ export function FoodWasteTab() {
               disabled={
                 createLogMutation.isPending || updateLogMutation.isPending || hasInvariantError
               }
-              className="rounded-md bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none disabled:opacity-50"
+              className="h-9 rounded-lg bg-mess-accent px-4 text-xs font-medium text-mess-accentInk hover:bg-mess-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mess-accent/40 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop disabled:opacity-50"
             >
               {editingLogId
                 ? updateLogMutation.isPending
@@ -489,11 +517,11 @@ export function FoodWasteTab() {
       </div>
 
       {/* ── SECTION 4: Historical Logs Table & Filters ── */}
-      <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-mess-border bg-mess-surface p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
           <div>
-            <h3 className="text-base font-bold text-gray-900">Historical Food Logs</h3>
-            <p className="text-xs text-gray-500">
+            <h3 className="text-base font-medium text-mess-ink">Historical Food Logs</h3>
+            <p className="text-xs text-mess-inkMuted">
               Verified records with immutable meal/session associations.
             </p>
           </div>
@@ -505,21 +533,21 @@ export function FoodWasteTab() {
               aria-label="Filter Start Date"
               value={filterStartDate}
               onChange={(e) => setFilterStartDate(e.target.value)}
-              className="rounded-md border border-gray-300 px-2.5 py-1.5 text-xs shadow-sm focus:border-indigo-500 focus:outline-none"
+              className="h-8 rounded-lg border border-mess-border bg-mess-bg/70 px-2.5 text-xs font-mono tabular-nums text-mess-ink focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
             />
-            <span className="text-xs text-gray-400">to</span>
+            <span className="text-xs text-mess-inkMuted">to</span>
             <input
               type="date"
               aria-label="Filter End Date"
               value={filterEndDate}
               onChange={(e) => setFilterEndDate(e.target.value)}
-              className="rounded-md border border-gray-300 px-2.5 py-1.5 text-xs shadow-sm focus:border-indigo-500 focus:outline-none"
+              className="h-8 rounded-lg border border-mess-border bg-mess-bg/70 px-2.5 text-xs font-mono tabular-nums text-mess-ink focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
             />
             <select
               aria-label="Filter Meal Session"
               value={filterMealType}
               onChange={(e) => setFilterMealType(e.target.value)}
-              className="rounded-md border border-gray-300 px-2.5 py-1.5 text-xs shadow-sm focus:border-indigo-500 focus:outline-none"
+              className="h-8 rounded-lg border border-mess-border bg-mess-bg/70 px-2.5 text-xs text-mess-ink focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
             >
               <option value="">All Meals</option>
               <option value={MealType.BREAKFAST}>Breakfast</option>
@@ -533,7 +561,7 @@ export function FoodWasteTab() {
                   setFilterEndDate('');
                   setFilterMealType('');
                 }}
-                className="text-xs text-indigo-600 hover:text-indigo-800 font-medium ml-1"
+                className="text-xs text-mess-accentText hover:text-mess-accentInk font-medium ml-1"
               >
                 Reset
               </button>
@@ -542,17 +570,26 @@ export function FoodWasteTab() {
         </div>
 
         {loadingLogs ? (
-          <div className="p-8 text-center text-sm text-gray-500">
-            Loading historical food logs...
+          <div className="rounded-lg border border-mess-border divide-y divide-mess-border animate-pulse">
+            <div className="h-9 bg-mess-raised/70" />
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="flex items-center justify-between px-4 py-3 gap-4">
+                <div className="h-4 w-24 rounded bg-mess-raised" />
+                <div className="h-4 w-20 rounded bg-mess-raised/70" />
+                <div className="h-4 w-16 rounded bg-mess-raised/70" />
+                <div className="h-4 w-16 rounded bg-mess-raised/70" />
+                <div className="h-4 w-32 rounded bg-mess-raised/70" />
+              </div>
+            ))}
           </div>
         ) : !foodLogs || foodLogs.length === 0 ? (
-          <div className="p-8 text-center text-sm text-gray-500 bg-gray-50 rounded-lg border border-dashed border-gray-200">
+          <div className="p-8 text-center text-sm text-mess-inkMuted bg-mess-bg/50 rounded-xl border border-dashed border-mess-border">
             No food service logs found for the selected filters.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200 text-left text-xs">
-              <thead className="bg-gray-50 text-gray-500 uppercase tracking-wider font-semibold">
+          <div className="overflow-x-auto rounded-lg border border-mess-border">
+            <table className="min-w-full divide-y divide-mess-border text-left text-xs">
+              <thead className="bg-mess-raised/70 text-mess-inkSecondary font-medium">
                 <tr>
                   <th className="px-3 py-2.5">Date</th>
                   <th className="px-3 py-2.5">Meal</th>
@@ -566,47 +603,52 @@ export function FoodWasteTab() {
                   <th className="px-3 py-2.5 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 bg-white text-gray-700">
+              <tbody className="divide-y divide-mess-border bg-mess-surface text-mess-inkSecondary">
                 {foodLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-3 py-3 font-medium text-gray-900 whitespace-nowrap">
+                  <tr
+                    key={log.id}
+                    className="hover:bg-mess-raised/35 transition-colors duration-150"
+                  >
+                    <td className="px-3 py-3 font-mono tabular-nums font-medium text-mess-ink whitespace-nowrap">
                       {log.date}
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap">
-                      <span className="rounded bg-gray-100 px-2 py-0.5 font-semibold text-gray-800">
+                      <span className="rounded-md bg-mess-raised border border-mess-border px-2 py-0.5 font-medium text-mess-ink">
                         {log.mealType}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-right font-medium">{log.preparedKg} kg</td>
-                    <td className="px-3 py-3 text-right text-green-700 font-medium">
+                    <td className="px-3 py-3 text-right font-mono tabular-nums font-medium text-mess-ink">
+                      {log.preparedKg} kg
+                    </td>
+                    <td className="px-3 py-3 text-right font-mono tabular-nums text-mess-positiveText font-medium">
                       {log.servedKg} kg
                     </td>
-                    <td className="px-3 py-3 text-right text-red-700 font-medium">
+                    <td className="px-3 py-3 text-right font-mono tabular-nums text-mess-negative font-medium">
                       {log.wastedKg} kg
                     </td>
-                    <td className="px-3 py-3 text-right text-amber-700 font-medium">
+                    <td className="px-3 py-3 text-right font-mono tabular-nums text-mess-warning font-medium">
                       {log.remainingKg} kg
                     </td>
-                    <td className="px-3 py-3 text-right font-bold text-indigo-600">
+                    <td className="px-3 py-3 text-right font-mono tabular-nums font-medium text-mess-accentText">
                       {log.wastePercentage}%
                     </td>
-                    <td className="px-3 py-3 text-xs text-gray-500">
+                    <td className="px-3 py-3 text-xs text-mess-inkMuted">
                       {log.context ? (
-                        <span>
+                        <span className="font-mono tabular-nums">
                           {log.context.servedCount} served ({log.context.walkInCount} walk-ins,{' '}
                           {log.context.totalBookings} booked)
                         </span>
                       ) : (
-                        <span className="text-gray-400">—</span>
+                        <span>—</span>
                       )}
                     </td>
-                    <td className="px-3 py-3 text-xs text-gray-500 max-w-xs truncate">
+                    <td className="px-3 py-3 text-xs text-mess-inkMuted max-w-xs truncate">
                       {log.notes || '—'}
                     </td>
                     <td className="px-3 py-3 text-center whitespace-nowrap">
                       <button
                         onClick={() => handleEditClick(log)}
-                        className="rounded border border-gray-300 px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-100 hover:text-indigo-600 transition-colors"
+                        className="rounded-md border border-mess-border bg-mess-surface px-2.5 py-1 text-xs font-medium text-mess-inkSecondary hover:bg-mess-raised hover:text-mess-ink transition-colors"
                       >
                         Edit
                       </button>
@@ -621,4 +663,3 @@ export function FoodWasteTab() {
     </div>
   );
 }
-

@@ -7,6 +7,7 @@ import {
   useCompleteServing,
   useMarkNoShow,
 } from '../../hooks/useQueue.js';
+import { AlertCircleIcon, CheckIcon } from '../common/Icons.jsx';
 
 const extractErrorMessage = (err, fallback) => {
   return (
@@ -31,7 +32,7 @@ export function LiveQueueTab() {
   // Auto-select first menu if none selected
   const effectiveMenuId = activeMenuId || (menus && menus.length > 0 ? menus[0].id : '');
 
-  const { data: queueData } = useLiveQueue(effectiveMenuId);
+  const { data: queueData, isLoading: loadingQueue } = useLiveQueue(effectiveMenuId);
 
   const createWalkInMutation = useCreateWalkIn();
   const startServingMutation = useStartServing();
@@ -92,33 +93,47 @@ export function LiveQueueTab() {
   return (
     <div className="space-y-6">
       {/* Session Selector & Walk-in Bar */}
-      <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-mess-border bg-mess-surface p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Live Mess Queue Counter</h2>
-            <p className="text-sm text-gray-500">Manage real-time dining queue and serving flow</p>
+            <h2 className="text-lg font-medium text-mess-ink">Live Mess Queue Counter</h2>
+            <p className="text-sm text-mess-inkMuted">
+              Manage real-time dining queue and serving flow
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <div>
-              <label className="block text-xs font-medium text-gray-700">Date</label>
+              <label
+                htmlFor="queue-date-input"
+                className="block text-xs font-medium text-mess-inkSecondary"
+              >
+                Date
+              </label>
               <input
+                id="queue-date-input"
                 type="date"
                 value={selectedDate}
                 onChange={(e) => {
                   setSelectedDate(e.target.value);
                   setActiveMenuId('');
                 }}
-                className="mt-1 rounded-md border border-gray-300 px-3 py-1.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="mt-1 h-9 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm font-mono tabular-nums text-mess-ink focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15 transition-colors duration-150"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700">Meal Session</label>
+              <label
+                htmlFor="queue-meal-select"
+                className="block text-xs font-medium text-mess-inkSecondary"
+              >
+                Meal Session
+              </label>
               <select
+                id="queue-meal-select"
                 value={effectiveMenuId}
                 onChange={(e) => setActiveMenuId(e.target.value)}
-                className="mt-1 rounded-md border border-gray-300 px-3 py-1.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="mt-1 h-9 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm text-mess-ink focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15 transition-colors duration-150"
               >
                 {menus && menus.length > 0 ? (
                   menus.map((m) => (
@@ -136,77 +151,100 @@ export function LiveQueueTab() {
 
         {feedback && (
           <div
-            className={`mt-4 rounded-md p-3 text-sm ${
+            className={`mt-4 flex items-start gap-2 rounded-lg p-3 text-sm border animate-fadeIn ${
               feedback.type === 'success'
-                ? 'bg-green-50 text-green-700 border border-green-200'
-                : 'bg-red-50 text-red-700 border border-red-200'
+                ? 'bg-mess-positiveSoft text-mess-positiveText border-mess-positive/30'
+                : 'bg-red-50 text-mess-negative border-red-200'
             }`}
           >
-            {feedback.message}
+            {feedback.type === 'success' ? (
+              <CheckIcon size={16} className="mt-0.5 shrink-0" />
+            ) : (
+              <AlertCircleIcon size={16} className="mt-0.5 shrink-0" />
+            )}
+            <span>{feedback.message}</span>
           </div>
         )}
       </div>
 
       {!effectiveMenuId ? (
-        <div className="rounded-lg border border-dashed border-gray-300 bg-white p-12 text-center text-gray-500">
+        <div className="rounded-xl border border-dashed border-mess-border bg-mess-surface p-12 text-center text-sm text-mess-inkMuted">
           No meal menu selected. Please create or select a menu to view the live queue.
+        </div>
+      ) : loadingQueue ? (
+        <div className="space-y-6 animate-pulse">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {[...Array(4)].map((_, i) => (
+              <div
+                key={i}
+                className="h-24 rounded-xl border border-mess-border bg-mess-surface p-5 shadow-[0_1px_2px_rgba(29,41,57,0.05)]"
+              >
+                <div className="h-3 w-24 rounded bg-mess-raised" />
+                <div className="mt-3 h-7 w-12 rounded bg-mess-raised" />
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {[...Array(2)].map((_, i) => (
+              <div
+                key={i}
+                className="h-56 rounded-xl border border-mess-border bg-mess-surface p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)] space-y-3"
+              >
+                <div className="h-5 w-36 rounded bg-mess-raised" />
+                <div className="h-16 rounded-xl bg-mess-bg/70 border border-mess-border" />
+                <div className="h-16 rounded-xl bg-mess-bg/70 border border-mess-border" />
+              </div>
+            ))}
+          </div>
         </div>
       ) : (
         <>
           {/* Quick Metrics */}
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-4">
-            <div className="rounded-lg border border-indigo-200 bg-indigo-50/50 p-5 shadow-sm">
-              <span className="text-xs font-semibold uppercase tracking-wider text-indigo-700">
-                Currently Serving
-              </span>
-              <div className="mt-2 text-3xl font-extrabold text-indigo-900">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className="rounded-xl border border-mess-border bg-mess-surface p-5 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+              <span className="text-xs font-medium text-mess-inkMuted">Currently serving</span>
+              <div className="mt-2 text-3xl font-medium font-mono tabular-nums text-mess-accentText">
                 {queueData?.currentlyServing?.length || 0}
               </div>
             </div>
 
-            <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-5 shadow-sm">
-              <span className="text-xs font-semibold uppercase tracking-wider text-amber-700">
-                In Waiting Line
-              </span>
-              <div className="mt-2 text-3xl font-extrabold text-amber-900">
+            <div className="rounded-xl border border-mess-border bg-mess-surface p-5 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+              <span className="text-xs font-medium text-mess-inkMuted">In waiting line</span>
+              <div className="mt-2 text-3xl font-medium font-mono tabular-nums text-mess-ink">
                 {queueData?.totalWaitingCount || 0}
               </div>
             </div>
 
-            <div className="rounded-lg border border-blue-200 bg-blue-50/50 p-5 shadow-sm">
-              <span className="text-xs font-semibold uppercase tracking-wider text-blue-700">
-                Checked In
-              </span>
-              <div className="mt-2 text-3xl font-extrabold text-blue-900">
+            <div className="rounded-xl border border-mess-border bg-mess-surface p-5 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+              <span className="text-xs font-medium text-mess-inkMuted">Checked in</span>
+              <div className="mt-2 text-3xl font-medium font-mono tabular-nums text-mess-ink">
                 {queueData?.checkedIn?.length || 0}
               </div>
             </div>
 
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-5 shadow-sm">
-              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                Meals Served
-              </span>
-              <div className="mt-2 text-3xl font-extrabold text-emerald-900">
+            <div className="rounded-xl border border-mess-border bg-mess-surface p-5 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+              <span className="text-xs font-medium text-mess-inkMuted">Meals served</span>
+              <div className="mt-2 text-3xl font-medium font-mono tabular-nums text-mess-positiveText">
                 {queueData?.servedCount || 0}
               </div>
             </div>
           </div>
 
           {/* Walk-in Entry Action Bar */}
-          <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+          <div className="rounded-xl border border-mess-border bg-mess-surface p-4 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
             <form onSubmit={handleWalkIn} className="flex flex-wrap items-center gap-3">
-              <span className="text-sm font-semibold text-gray-800">Add Walk-in:</span>
+              <span className="text-sm font-medium text-mess-ink">Add Walk-in:</span>
               <input
                 type="text"
                 value={walkInLabel}
                 onChange={(e) => setWalkInLabel(e.target.value)}
                 placeholder="Identifier (e.g. Roll No or Guest #)"
-                className="flex-1 min-w-[200px] rounded-md border border-gray-300 px-3 py-1.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="flex-1 min-w-[200px] h-9 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm text-mess-ink placeholder:text-mess-inkMuted focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15 transition-colors duration-150"
               />
               <button
                 type="submit"
                 disabled={createWalkInMutation.isPending}
-                className="rounded-md bg-indigo-600 px-4 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
+                className="h-9 rounded-lg bg-mess-accent px-4 text-sm font-medium text-mess-accentInk hover:bg-mess-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mess-accent/40 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop disabled:opacity-50"
               >
                 {createWalkInMutation.isPending ? 'Adding...' : '+ Insert into Queue'}
               </button>
@@ -216,37 +254,37 @@ export function LiveQueueTab() {
           {/* Serving & Waiting Columns */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* Currently Serving Section */}
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between border-b border-gray-200 pb-3">
-                <h3 className="text-lg font-bold text-gray-900">Serving Counter</h3>
-                <span className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-medium text-indigo-800">
+            <div className="rounded-xl border border-mess-border bg-mess-surface p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+              <div className="flex items-center justify-between border-b border-mess-border pb-3">
+                <h3 className="text-base font-medium text-mess-ink">Serving Counter</h3>
+                <span className="inline-flex items-center rounded-md bg-mess-accentSoft border border-mess-accent/30 px-2.5 py-0.5 text-xs font-mono tabular-nums text-mess-accentText">
                   {queueData?.currentlyServing?.length || 0} Active
                 </span>
               </div>
 
-              <div className="mt-4 space-y-4">
+              <div className="mt-4 space-y-3">
                 {queueData?.currentlyServing && queueData.currentlyServing.length > 0 ? (
                   queueData.currentlyServing.map((entry) => (
                     <div
                       key={entry.id}
-                      className="flex items-center justify-between rounded-lg border-2 border-indigo-500 bg-indigo-50/30 p-4"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-mess-accent/40 bg-mess-accentSoft/60 p-4"
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-2xl font-black text-indigo-700">
+                          <span className="text-2xl font-medium font-mono tabular-nums text-mess-accentText">
                             #{entry.sequenceNumber}
                           </span>
-                          <span className="rounded bg-indigo-200/60 px-2 py-0.5 text-xs font-semibold text-indigo-900">
+                          <span className="rounded-md bg-mess-surface border border-mess-border px-2 py-0.5 text-xs font-mono text-mess-inkSecondary">
                             {entry.entryType}
                           </span>
                         </div>
-                        <p className="mt-1 text-sm font-medium text-gray-800">
+                        <p className="mt-1 text-sm font-medium text-mess-ink">
                           {entry.studentIdentifier ||
                             entry.student?.name ||
                             entry.student?.rollNo ||
                             'Student'}
                         </p>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-mess-inkMuted font-mono tabular-nums">
                           Serving started:{' '}
                           {entry.servingStartedAt
                             ? new Date(entry.servingStartedAt).toLocaleTimeString([], {
@@ -261,14 +299,14 @@ export function LiveQueueTab() {
                       <button
                         onClick={() => handleCompleteServing(entry.id)}
                         disabled={completeServingMutation.isPending}
-                        className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-emerald-700 disabled:opacity-50"
+                        className="h-9 rounded-lg bg-mess-positiveText px-4 text-xs font-medium text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mess-positive/40 active:scale-[0.98] transition-[opacity,transform] duration-150 ease-unslop disabled:opacity-50 shrink-0"
                       >
                         ✓ Complete Serving
                       </button>
                     </div>
                   ))
                 ) : (
-                  <div className="rounded-lg border border-dashed border-gray-200 p-8 text-center text-sm text-gray-500">
+                  <div className="rounded-xl border border-dashed border-mess-border p-8 text-center text-sm text-mess-inkMuted">
                     Counter is idle. Call next student from the waiting line.
                   </div>
                 )}
@@ -276,53 +314,55 @@ export function LiveQueueTab() {
             </div>
 
             {/* Waiting Line Section */}
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between border-b border-gray-200 pb-3">
-                <h3 className="text-lg font-bold text-gray-900">Waiting Line</h3>
-                <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+            <div className="rounded-xl border border-mess-border bg-mess-surface p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+              <div className="flex items-center justify-between border-b border-mess-border pb-3">
+                <h3 className="text-base font-medium text-mess-ink">Waiting Line</h3>
+                <span className="inline-flex items-center rounded-md bg-mess-raised border border-mess-border px-2.5 py-0.5 text-xs font-mono tabular-nums text-mess-inkSecondary">
                   {queueData?.waiting?.length || 0} in queue
                 </span>
               </div>
 
-              <div className="mt-4 space-y-3 max-h-[500px] overflow-y-auto">
+              <div className="mt-4 space-y-2.5 max-h-[500px] overflow-y-auto">
                 {queueData?.waiting && queueData.waiting.length > 0 ? (
                   queueData.waiting.map((entry, idx) => (
                     <div
                       key={entry.id}
-                      className="flex items-center justify-between rounded-md border border-gray-200 p-3 hover:bg-gray-50 transition-colors"
+                      className="flex items-center justify-between gap-3 rounded-lg border border-mess-border bg-mess-bg/40 p-3 hover:bg-mess-raised/40 transition-colors duration-150"
                     >
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-100 text-sm font-bold text-amber-900">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="flex h-8 w-10 shrink-0 items-center justify-center rounded-md bg-mess-raised border border-mess-border text-xs font-mono font-medium tabular-nums text-mess-ink">
                           #{entry.sequenceNumber}
                         </span>
-                        <div>
+                        <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-gray-900">
+                            <span className="text-sm font-medium text-mess-ink truncate">
                               {entry.studentIdentifier ||
                                 entry.student?.name ||
                                 entry.student?.rollNo ||
                                 'Student'}
                             </span>
-                            <span className="text-[11px] rounded bg-gray-100 px-1.5 py-0.5 text-gray-600 font-medium">
+                            <span className="text-[11px] rounded bg-mess-surface border border-mess-border px-1.5 py-0.5 text-mess-inkMuted font-mono shrink-0">
                               {entry.entryType}
                             </span>
                           </div>
-                          <p className="text-xs text-gray-500">Position in queue: {idx + 1}</p>
+                          <p className="text-xs text-mess-inkMuted font-mono tabular-nums">
+                            Position in queue: {idx + 1}
+                          </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
                         <button
                           onClick={() => handleStartServing(entry.id)}
                           disabled={startServingMutation.isPending}
-                          className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
+                          className="h-8 rounded-lg bg-mess-accent px-3 text-xs font-medium text-mess-accentInk hover:bg-mess-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mess-accent/40 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop disabled:opacity-50"
                         >
                           Start Serving
                         </button>
                         <button
                           onClick={() => handleMarkNoShow(entry.id)}
                           disabled={markNoShowMutation.isPending}
-                          className="rounded-md border border-gray-300 px-2 py-1.5 text-xs font-medium text-gray-600 hover:bg-red-50 hover:text-red-600 hover:border-red-300"
+                          className="h-8 rounded-lg border border-mess-border bg-mess-surface px-2.5 text-xs font-medium text-mess-inkSecondary hover:bg-red-50 hover:text-mess-negative hover:border-red-200 transition-colors duration-150"
                         >
                           No-Show
                         </button>
@@ -330,7 +370,7 @@ export function LiveQueueTab() {
                     </div>
                   ))
                 ) : (
-                  <div className="rounded-lg border border-dashed border-gray-200 p-8 text-center text-sm text-gray-500">
+                  <div className="rounded-xl border border-dashed border-mess-border p-8 text-center text-sm text-mess-inkMuted">
                     No students currently waiting in line.
                   </div>
                 )}
@@ -342,4 +382,3 @@ export function LiveQueueTab() {
     </div>
   );
 }
-

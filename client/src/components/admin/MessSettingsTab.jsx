@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useMessConfig, useUpdateMess, useUpdateMealConfig } from '../../hooks/useAdmin.js';
+import { AlertCircleIcon, CheckIcon } from '../common/Icons.jsx';
 
 export function MessSettingsTab() {
   const { data, isLoading, error } = useMessConfig();
@@ -19,11 +20,32 @@ export function MessSettingsTab() {
   const [feedbackMsg, setFeedbackMsg] = useState(null);
 
   if (isLoading) {
-    return <div className="py-8 text-center text-gray-500">Loading mess settings...</div>;
+    return (
+      <div className="space-y-6 animate-pulse">
+        <div className="rounded-xl bg-mess-surface p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)] border border-mess-border space-y-4">
+          <div className="h-5 w-44 rounded bg-mess-raised" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="h-12 rounded-lg bg-mess-raised/70" />
+            <div className="h-12 rounded-lg bg-mess-raised/70" />
+            <div className="h-12 rounded-lg bg-mess-raised/70" />
+          </div>
+        </div>
+        <div className="rounded-xl bg-mess-surface p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)] border border-mess-border space-y-3">
+          <div className="h-5 w-56 rounded bg-mess-raised" />
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="h-20 rounded-xl bg-mess-bg/60 border border-mess-border" />
+          ))}
+        </div>
+      </div>
+    );
   }
 
   if (error || !data) {
-    return <div className="py-8 text-center text-red-500">Failed to load mess settings.</div>;
+    return (
+      <div className="py-8 text-center text-sm text-mess-negative">
+        Failed to load mess settings.
+      </div>
+    );
   }
 
   const { mess, mealConfigs } = data;
@@ -82,30 +104,35 @@ export function MessSettingsTab() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {feedbackMsg && (
         <div
-          className={`rounded-md p-4 text-sm ${
+          className={`flex items-start gap-2 rounded-lg p-3.5 text-sm border animate-fadeIn ${
             feedbackMsg.type === 'success'
-              ? 'bg-emerald-50 text-emerald-800'
-              : 'bg-red-50 text-red-800'
+              ? 'bg-mess-positiveSoft text-mess-positiveText border-mess-positive/30'
+              : 'bg-red-50 text-mess-negative border-red-200'
           }`}
         >
-          {feedbackMsg.text}
+          {feedbackMsg.type === 'success' ? (
+            <CheckIcon size={16} className="mt-0.5 shrink-0" />
+          ) : (
+            <AlertCircleIcon size={16} className="mt-0.5 shrink-0" />
+          )}
+          <span>{feedbackMsg.text}</span>
         </div>
       )}
 
       {/* Mess Details Card */}
-      <div className="rounded-lg bg-white p-6 shadow-sm border border-gray-100">
-        <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+      <div className="rounded-xl bg-mess-surface p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)] border border-mess-border">
+        <div className="flex items-center justify-between pb-4 border-b border-mess-border">
           <div>
-            <h2 className="text-xl font-semibold text-gray-900">Dining Hall Details</h2>
-            <p className="text-sm text-gray-500">Physical facility information</p>
+            <h2 className="text-lg font-medium text-mess-ink">Dining Hall Details</h2>
+            <p className="text-sm text-mess-inkMuted">Physical facility information</p>
           </div>
           {!isEditingMess && (
             <button
               onClick={handleStartEditMess}
-              className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700"
+              className="h-9 rounded-lg bg-mess-accent px-3.5 text-sm font-medium text-mess-accentInk hover:bg-mess-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mess-accent/40 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
             >
               Edit Details
             </button>
@@ -115,7 +142,7 @@ export function MessSettingsTab() {
         {isEditingMess ? (
           <form onSubmit={handleSaveMess} className="mt-4 space-y-4">
             <div>
-              <label htmlFor="mess-name" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="mess-name" className="block text-xs font-medium text-mess-inkSecondary">
                 Mess Name
               </label>
               <input
@@ -124,11 +151,14 @@ export function MessSettingsTab() {
                 value={messName}
                 onChange={(e) => setMessName(e.target.value)}
                 required
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="mt-1 block w-full h-10 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm text-mess-ink focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15 transition-colors duration-150"
               />
             </div>
             <div>
-              <label htmlFor="mess-location" className="block text-sm font-medium text-gray-700">
+              <label
+                htmlFor="mess-location"
+                className="block text-xs font-medium text-mess-inkSecondary"
+              >
                 Location
               </label>
               <input
@@ -136,11 +166,14 @@ export function MessSettingsTab() {
                 type="text"
                 value={messLocation}
                 onChange={(e) => setMessLocation(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="mt-1 block w-full h-10 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm text-mess-ink focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15 transition-colors duration-150"
               />
             </div>
             <div>
-              <label htmlFor="mess-capacity" className="block text-sm font-medium text-gray-700">
+              <label
+                htmlFor="mess-capacity"
+                className="block text-xs font-medium text-mess-inkSecondary"
+              >
                 Total Capacity
               </label>
               <input
@@ -150,21 +183,21 @@ export function MessSettingsTab() {
                 value={messCapacity}
                 onChange={(e) => setMessCapacity(Number(e.target.value))}
                 required
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="mt-1 block w-full h-10 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm font-mono tabular-nums text-mess-ink focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15 transition-colors duration-150"
               />
             </div>
             <div className="flex gap-2">
               <button
                 type="submit"
                 disabled={updateMessMutation.isPending}
-                className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="h-9 rounded-lg bg-mess-accent px-4 text-sm font-medium text-mess-accentInk hover:bg-mess-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mess-accent/40 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop disabled:opacity-50"
               >
                 Save
               </button>
               <button
                 type="button"
                 onClick={() => setIsEditingMess(false)}
-                className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="h-9 rounded-lg border border-mess-border bg-mess-surface px-4 text-sm font-medium text-mess-inkSecondary hover:bg-mess-raised hover:text-mess-ink transition-colors duration-150"
               >
                 Cancel
               </button>
@@ -173,24 +206,18 @@ export function MessSettingsTab() {
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <span className="block text-xs font-semibold uppercase tracking-wider text-gray-400">
-                Name
-              </span>
-              <span className="text-base font-medium text-gray-900">{mess.name}</span>
+              <span className="block text-xs font-medium text-mess-inkMuted">Name</span>
+              <span className="mt-0.5 block text-base font-medium text-mess-ink">{mess.name}</span>
             </div>
             <div>
-              <span className="block text-xs font-semibold uppercase tracking-wider text-gray-400">
-                Location
-              </span>
-              <span className="text-base font-medium text-gray-900">
+              <span className="block text-xs font-medium text-mess-inkMuted">Location</span>
+              <span className="mt-0.5 block text-base font-medium text-mess-ink">
                 {mess.location || 'Not set'}
               </span>
             </div>
             <div>
-              <span className="block text-xs font-semibold uppercase tracking-wider text-gray-400">
-                Total Capacity
-              </span>
-              <span className="text-base font-medium text-gray-900">
+              <span className="block text-xs font-medium text-mess-inkMuted">Total Capacity</span>
+              <span className="mt-0.5 block text-base font-medium font-mono tabular-nums text-mess-ink">
                 {mess.totalCapacity} seats
               </span>
             </div>
@@ -199,31 +226,34 @@ export function MessSettingsTab() {
       </div>
 
       {/* Meal Configurations List */}
-      <div className="rounded-lg bg-white p-6 shadow-sm border border-gray-100">
-        <h2 className="text-xl font-semibold text-gray-900">Meal Timings & Slot Configuration</h2>
-        <p className="text-sm text-gray-500 mb-6">
-          Configure meal window, slot interval, and capacity per slot.
+      <div className="rounded-xl bg-mess-surface p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)] border border-mess-border">
+        <h2 className="text-lg font-medium text-mess-ink">Meal Timings & Slot Configuration</h2>
+        <p className="text-sm text-mess-inkMuted mb-6">
+          Configure meal window, slot interval, and capacity per slot
         </p>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           {mealConfigs.map((cfg) => {
             const isEditing = editingMealId === cfg.id;
 
             return (
-              <div key={cfg.id} className="rounded-lg border border-gray-200 p-4 transition-all">
+              <div
+                key={cfg.id}
+                className="rounded-xl border border-mess-border bg-mess-bg/40 p-4 transition-colors duration-150"
+              >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 uppercase">
+                    <span className="rounded-md bg-mess-raised border border-mess-border px-2.5 py-1 text-xs font-medium text-mess-ink">
                       {cfg.mealType}
                     </span>
-                    <span className="text-sm font-medium text-gray-700">
+                    <span className="text-sm font-mono font-medium tabular-nums text-mess-inkSecondary">
                       {cfg.startTime} – {cfg.endTime}
                     </span>
                   </div>
                   {!isEditing && (
                     <button
                       onClick={() => handleStartEditMeal(cfg)}
-                      className="text-sm font-medium text-indigo-600 hover:text-indigo-800"
+                      className="text-sm font-medium text-mess-accentText hover:text-mess-accentInk transition-colors"
                     >
                       Configure
                     </button>
@@ -239,7 +269,7 @@ export function MessSettingsTab() {
                       <div>
                         <label
                           htmlFor={`start-time-${cfg.id}`}
-                          className="block text-xs font-medium text-gray-600"
+                          className="block text-xs font-medium text-mess-inkSecondary"
                         >
                           Start Time (HH:mm)
                         </label>
@@ -251,13 +281,13 @@ export function MessSettingsTab() {
                           value={startTime}
                           onChange={(e) => setStartTime(e.target.value)}
                           required
-                          className="mt-1 block w-full rounded border border-gray-300 px-2 py-1 text-sm focus:border-indigo-500 focus:outline-none"
+                          className="mt-1 block w-full h-9 rounded-lg border border-mess-border bg-mess-surface px-2.5 text-sm font-mono tabular-nums text-mess-ink focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor={`end-time-${cfg.id}`}
-                          className="block text-xs font-medium text-gray-600"
+                          className="block text-xs font-medium text-mess-inkSecondary"
                         >
                           End Time (HH:mm)
                         </label>
@@ -269,13 +299,13 @@ export function MessSettingsTab() {
                           value={endTime}
                           onChange={(e) => setEndTime(e.target.value)}
                           required
-                          className="mt-1 block w-full rounded border border-gray-300 px-2 py-1 text-sm focus:border-indigo-500 focus:outline-none"
+                          className="mt-1 block w-full h-9 rounded-lg border border-mess-border bg-mess-surface px-2.5 text-sm font-mono tabular-nums text-mess-ink focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor={`slot-duration-${cfg.id}`}
-                          className="block text-xs font-medium text-gray-600"
+                          className="block text-xs font-medium text-mess-inkSecondary"
                         >
                           Slot Duration (min)
                         </label>
@@ -287,13 +317,13 @@ export function MessSettingsTab() {
                           value={slotDuration}
                           onChange={(e) => setSlotDuration(Number(e.target.value))}
                           required
-                          className="mt-1 block w-full rounded border border-gray-300 px-2 py-1 text-sm focus:border-indigo-500 focus:outline-none"
+                          className="mt-1 block w-full h-9 rounded-lg border border-mess-border bg-mess-surface px-2.5 text-sm font-mono tabular-nums text-mess-ink focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor={`slot-capacity-${cfg.id}`}
-                          className="block text-xs font-medium text-gray-600"
+                          className="block text-xs font-medium text-mess-inkSecondary"
                         >
                           Slot Capacity
                         </label>
@@ -304,7 +334,7 @@ export function MessSettingsTab() {
                           value={slotCapacity}
                           onChange={(e) => setSlotCapacity(Number(e.target.value))}
                           required
-                          className="mt-1 block w-full rounded border border-gray-300 px-2 py-1 text-sm focus:border-indigo-500 focus:outline-none"
+                          className="mt-1 block w-full h-9 rounded-lg border border-mess-border bg-mess-surface px-2.5 text-sm font-mono tabular-nums text-mess-ink focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15"
                         />
                       </div>
                     </div>
@@ -312,42 +342,42 @@ export function MessSettingsTab() {
                       <button
                         type="submit"
                         disabled={updateMealConfigMutation.isPending}
-                        className="rounded bg-indigo-600 px-3 py-1 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                        className="h-8 rounded-lg bg-mess-accent px-3.5 text-xs font-medium text-mess-accentInk hover:bg-mess-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mess-accent/40 transition-colors duration-150 disabled:opacity-50"
                       >
                         Save Config
                       </button>
                       <button
                         type="button"
                         onClick={() => setEditingMealId(null)}
-                        className="rounded border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                        className="h-8 rounded-lg border border-mess-border bg-mess-surface px-3.5 text-xs font-medium text-mess-inkSecondary hover:bg-mess-raised transition-colors duration-150"
                       >
                         Cancel
                       </button>
                     </div>
                   </form>
                 ) : (
-                  <div className="mt-3 grid grid-cols-2 gap-4 text-xs text-gray-500 sm:grid-cols-4">
+                  <div className="mt-3 grid grid-cols-2 gap-4 text-xs text-mess-inkMuted sm:grid-cols-4">
                     <div>
-                      <span className="text-gray-400">Slot Duration:</span>{' '}
-                      <span className="font-semibold text-gray-800">
+                      <span>Slot Duration:</span>{' '}
+                      <span className="font-mono font-medium tabular-nums text-mess-ink">
                         {cfg.slotDurationMinutes} mins
                       </span>
                     </div>
                     <div>
-                      <span className="text-gray-400">Slot Capacity:</span>{' '}
-                      <span className="font-semibold text-gray-800">
+                      <span>Slot Capacity:</span>{' '}
+                      <span className="font-mono font-medium tabular-nums text-mess-ink">
                         {cfg.defaultSlotCapacity} students
                       </span>
                     </div>
                     <div>
-                      <span className="text-gray-400">Booking Cutoff:</span>{' '}
-                      <span className="font-semibold text-gray-800">
+                      <span>Booking Cutoff:</span>{' '}
+                      <span className="font-mono font-medium tabular-nums text-mess-ink">
                         {cfg.bookingCutoffMinutes} mins
                       </span>
                     </div>
                     <div>
-                      <span className="text-gray-400">Avg Serving Time:</span>{' '}
-                      <span className="font-semibold text-gray-800">
+                      <span>Avg Serving Time:</span>{' '}
+                      <span className="font-mono font-medium tabular-nums text-mess-ink">
                         {cfg.averageServingTimeSeconds} secs
                       </span>
                     </div>
@@ -361,4 +391,3 @@ export function MessSettingsTab() {
     </div>
   );
 }
-

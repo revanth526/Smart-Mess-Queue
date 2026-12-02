@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ChartBarIcon } from '../../common/Icons.jsx';
 
 /**
  * Format a meal type string to Title Case (e.g., 'BREAKFAST' -> 'Breakfast')
@@ -61,7 +62,6 @@ function calculateNiceMax(rawMax, defaultMax = 10) {
 function MealComparisonBarChart({ byMeal = [] }) {
   const [hoveredBar, setHoveredBar] = useState(null);
 
-  // Filter or ensure standard meals
   const validMeals = byMeal.filter(
     (m) => m && (m.totalPreparedKg > 0 || m.totalServedKg > 0 || m.totalWastedKg > 0),
   );
@@ -73,45 +73,32 @@ function MealComparisonBarChart({ byMeal = [] }) {
 
   if (!hasData) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50/50 p-6 text-center">
-        <svg
-          className="h-10 w-10 text-gray-400 mb-2"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.5"
-            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-          />
-        </svg>
-        <p className="text-xs font-medium text-gray-600">No meal session records found</p>
-        <p className="text-[11px] text-gray-400 mt-0.5">
+      <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-mess-border bg-mess-bg/50 p-6 text-center">
+        <ChartBarIcon size={28} className="text-mess-inkMuted mb-2" />
+        <p className="text-xs font-medium text-mess-inkSecondary">No meal session records found</p>
+        <p className="text-[11px] text-mess-inkMuted mt-0.5">
           Log food preparation and waste to populate this chart.
         </p>
       </div>
     );
   }
 
-  // Dimensions
   const svgWidth = 520;
   const svgHeight = 280;
   const padding = { top: 30, right: 20, bottom: 45, left: 50 };
   const plotWidth = svgWidth - padding.left - padding.right;
   const plotHeight = svgHeight - padding.top - padding.bottom;
 
-  // Max value calculation
   const rawMax = Math.max(
-    ...displayMeals.flatMap((m) => [m.totalPreparedKg || 0, m.totalServedKg || 0, m.totalWastedKg || 0]),
+    ...displayMeals.flatMap((m) => [
+      m.totalPreparedKg || 0,
+      m.totalServedKg || 0,
+      m.totalWastedKg || 0,
+    ]),
   );
   const yMax = calculateNiceMax(rawMax, 10);
-
-  // Y-axis ticks (4 ticks)
   const yTicks = [0, yMax * 0.25, yMax * 0.5, yMax * 0.75, yMax];
 
-  // Bar group layout
   const groupWidth = plotWidth / displayMeals.length;
   const barWidth = Math.min(24, Math.max(12, (groupWidth - 36) / 3));
   const barGap = 3;
@@ -129,13 +116,13 @@ function MealComparisonBarChart({ byMeal = [] }) {
         {yTicks.map((tickVal) => {
           const y = padding.top + plotHeight - (tickVal / yMax) * plotHeight;
           return (
-            <g key={tickVal} className="text-gray-400">
+            <g key={tickVal}>
               <line
                 x1={padding.left}
                 y1={y}
                 x2={padding.left + plotWidth}
                 y2={y}
-                stroke="#E5E7EB"
+                stroke="rgba(52, 64, 84, 0.12)"
                 strokeDasharray={tickVal === 0 ? 'none' : '3 3'}
                 strokeWidth={tickVal === 0 ? '1.5' : '1'}
               />
@@ -143,7 +130,7 @@ function MealComparisonBarChart({ byMeal = [] }) {
                 x={padding.left - 8}
                 y={y + 3.5}
                 textAnchor="end"
-                className="text-[10px] fill-gray-400 font-medium font-mono"
+                className="text-[10px] fill-mess-inkMuted font-mono"
               >
                 {tickVal >= 1000 ? `${(tickVal / 1000).toFixed(1)}t` : `${Math.round(tickVal)}`}
               </text>
@@ -156,7 +143,7 @@ function MealComparisonBarChart({ byMeal = [] }) {
           x={padding.left}
           y={padding.top - 12}
           textAnchor="start"
-          className="text-[10px] fill-gray-500 font-medium uppercase tracking-wider"
+          className="text-[10px] fill-mess-inkMuted font-mono"
         >
           kg
         </text>
@@ -170,23 +157,20 @@ function MealComparisonBarChart({ byMeal = [] }) {
             {
               type: 'Prepared',
               value: meal.totalPreparedKg || 0,
-              color: '#3B82F6', // Blue
-              hoverColor: '#2563EB',
-              textColor: 'text-blue-600',
+              color: '#475467',
+              hoverColor: '#344054',
             },
             {
               type: 'Served',
               value: meal.totalServedKg || 0,
-              color: '#10B981', // Emerald
-              hoverColor: '#059669',
-              textColor: 'text-emerald-600',
+              color: '#6B9B75',
+              hoverColor: '#2F5E3B',
             },
             {
               type: 'Wasted',
               value: meal.totalWastedKg || 0,
-              color: '#F43F5E', // Rose
-              hoverColor: '#E11D48',
-              textColor: 'text-rose-600',
+              color: '#F28C28',
+              hoverColor: '#E07B1A',
             },
           ];
 
@@ -209,7 +193,7 @@ function MealComparisonBarChart({ byMeal = [] }) {
                       rx="3"
                       ry="3"
                       fill={isHovered ? metric.hoverColor : metric.color}
-                      className="transition-all duration-150 cursor-pointer"
+                      className="transition-colors duration-150 cursor-pointer"
                       onMouseEnter={() =>
                         setHoveredBar({
                           groupIdx,
@@ -224,13 +208,12 @@ function MealComparisonBarChart({ byMeal = [] }) {
                       }
                       onMouseLeave={() => setHoveredBar(null)}
                     />
-                    {/* Compact value label on top of bar for clear reading */}
                     {barHeight > 18 && (
                       <text
                         x={barX + barWidth / 2}
                         y={barY - 4}
                         textAnchor="middle"
-                        className="text-[9px] fill-gray-500 font-semibold"
+                        className="text-[9px] fill-mess-inkSecondary font-mono font-medium"
                       >
                         {metric.value >= 100 ? Math.round(metric.value) : metric.value.toFixed(1)}
                       </text>
@@ -244,7 +227,7 @@ function MealComparisonBarChart({ byMeal = [] }) {
                 x={groupCenterX}
                 y={padding.top + plotHeight + 20}
                 textAnchor="middle"
-                className="text-xs font-semibold fill-gray-700"
+                className="text-xs font-medium fill-mess-ink"
               >
                 {formatMealType(meal.mealType)}
               </text>
@@ -252,7 +235,7 @@ function MealComparisonBarChart({ byMeal = [] }) {
                 x={groupCenterX}
                 y={padding.top + plotHeight + 33}
                 textAnchor="middle"
-                className="text-[10px] font-medium fill-gray-400"
+                className="text-[10px] font-mono fill-mess-inkMuted"
               >
                 {meal.wastePercentage ?? 0}% waste
               </text>
@@ -264,20 +247,20 @@ function MealComparisonBarChart({ byMeal = [] }) {
       {/* Floating Hover Tooltip */}
       {hoveredBar && (
         <div
-          className="pointer-events-none absolute z-20 rounded-md bg-gray-900 px-2.5 py-1.5 text-xs text-white shadow-lg -translate-x-1/2 -translate-y-full mb-2"
+          className="pointer-events-none absolute z-20 rounded-lg bg-mess-ink px-2.5 py-1.5 text-xs text-mess-surface shadow-[0_8px_24px_rgba(29,41,57,0.16)] -translate-x-1/2 -translate-y-full mb-2"
           style={{
             left: `${(hoveredBar.x / svgWidth) * 100}%`,
             top: `${(hoveredBar.y / svgHeight) * 100}%`,
           }}
         >
-          <div className="font-semibold text-gray-200">
+          <div className="font-medium text-mess-surface/90">
             {formatMealType(hoveredBar.mealType)} — {hoveredBar.metric}
           </div>
-          <div className="text-amber-400 font-mono font-bold text-sm">
+          <div className="text-mess-accent font-mono font-medium text-sm tabular-nums">
             {hoveredBar.value} kg
           </div>
           {hoveredBar.metric === 'Wasted' && (
-            <div className="text-[10px] text-gray-300">
+            <div className="text-[10px] text-mess-surface/75 font-mono">
               Waste rate: {hoveredBar.wastePct}%
             </div>
           )}
@@ -288,54 +271,40 @@ function MealComparisonBarChart({ byMeal = [] }) {
 }
 
 /**
- * Chart 2: Responsive SVG Area & Line Chart showing daily food waste trend over time
+ * Chart 2: Responsive SVG Line Chart showing daily food waste trend over time
  */
 function DailyWasteTrendLineChart({ byDate = [] }) {
   const [hoveredPoint, setHoveredPoint] = useState(null);
 
-  // Sort chronologically just in case
   const sortedData = [...byDate].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  const hasData = sortedData.length > 0 && sortedData.some((d) => (d.totalWastedKg || 0) > 0 || (d.totalPreparedKg || 0) > 0);
+  const hasData =
+    sortedData.length > 0 &&
+    sortedData.some((d) => (d.totalWastedKg || 0) > 0 || (d.totalPreparedKg || 0) > 0);
 
   if (!hasData) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50/50 p-6 text-center">
-        <svg
-          className="h-10 w-10 text-gray-400 mb-2"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.5"
-            d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"
-          />
-        </svg>
-        <p className="text-xs font-medium text-gray-600">No chronological trend data found</p>
-        <p className="text-[11px] text-gray-400 mt-0.5">
+      <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-mess-border bg-mess-bg/50 p-6 text-center">
+        <ChartBarIcon size={28} className="text-mess-inkMuted mb-2" />
+        <p className="text-xs font-medium text-mess-inkSecondary">
+          No chronological trend data found
+        </p>
+        <p className="text-[11px] text-mess-inkMuted mt-0.5">
           Daily waste data points will appear as meal records accumulate.
         </p>
       </div>
     );
   }
 
-  // SVG canvas dimensions
   const svgWidth = 520;
   const svgHeight = 280;
   const padding = { top: 30, right: 25, bottom: 45, left: 50 };
   const plotWidth = svgWidth - padding.left - padding.right;
   const plotHeight = svgHeight - padding.top - padding.bottom;
 
-  // Max value calculation
   const rawMax = Math.max(...sortedData.map((d) => d.totalWastedKg || 0));
   const yMax = calculateNiceMax(rawMax, 10);
-
-  // Y-axis ticks
   const yTicks = [0, yMax * 0.25, yMax * 0.5, yMax * 0.75, yMax];
 
-  // Coordinate computation
   const pointCount = sortedData.length;
   const stepX = pointCount > 1 ? plotWidth / (pointCount - 1) : plotWidth / 2;
 
@@ -345,7 +314,6 @@ function DailyWasteTrendLineChart({ byDate = [] }) {
     return { x, y, data: d };
   });
 
-  // Construct SVG paths
   const linePathD = points.reduce((acc, pt, i) => {
     return i === 0 ? `M ${pt.x} ${pt.y}` : `${acc} L ${pt.x} ${pt.y}`;
   }, '');
@@ -364,26 +332,17 @@ function DailyWasteTrendLineChart({ byDate = [] }) {
         role="img"
         aria-label="Daily Food Waste Trend line chart"
       >
-        <defs>
-          {/* Subtle rose gradient for area fill */}
-          <linearGradient id="wasteAreaGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#F43F5E" stopOpacity="0.25" />
-            <stop offset="90%" stopColor="#F43F5E" stopOpacity="0.02" />
-            <stop offset="100%" stopColor="#F43F5E" stopOpacity="0.0" />
-          </linearGradient>
-        </defs>
-
         {/* Horizontal gridlines */}
         {yTicks.map((tickVal) => {
           const y = padding.top + plotHeight - (tickVal / yMax) * plotHeight;
           return (
-            <g key={tickVal} className="text-gray-400">
+            <g key={tickVal}>
               <line
                 x1={padding.left}
                 y1={y}
                 x2={padding.left + plotWidth}
                 y2={y}
-                stroke="#E5E7EB"
+                stroke="rgba(52, 64, 84, 0.12)"
                 strokeDasharray={tickVal === 0 ? 'none' : '3 3'}
                 strokeWidth={tickVal === 0 ? '1.5' : '1'}
               />
@@ -391,7 +350,7 @@ function DailyWasteTrendLineChart({ byDate = [] }) {
                 x={padding.left - 8}
                 y={y + 3.5}
                 textAnchor="end"
-                className="text-[10px] fill-gray-400 font-medium font-mono"
+                className="text-[10px] fill-mess-inkMuted font-mono"
               >
                 {tickVal >= 1000 ? `${(tickVal / 1000).toFixed(1)}t` : `${Math.round(tickVal)}`}
               </text>
@@ -404,21 +363,21 @@ function DailyWasteTrendLineChart({ byDate = [] }) {
           x={padding.left}
           y={padding.top - 12}
           textAnchor="start"
-          className="text-[10px] fill-gray-500 font-medium uppercase tracking-wider"
+          className="text-[10px] fill-mess-inkMuted font-mono"
         >
           kg wasted
         </text>
 
-        {/* Gradient Area Fill */}
-        {areaPathD && <path d={areaPathD} fill="url(#wasteAreaGradient)" />}
+        {/* Subtle flat tint under trend line */}
+        {areaPathD && <path d={areaPathD} fill="#F28C28" fillOpacity="0.10" />}
 
         {/* Trend Line */}
         {linePathD && (
           <path
             d={linePathD}
             fill="none"
-            stroke="#F43F5E"
-            strokeWidth="2.5"
+            stroke="#F28C28"
+            strokeWidth="2.25"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -431,7 +390,7 @@ function DailyWasteTrendLineChart({ byDate = [] }) {
             y1={padding.top}
             x2={hoveredPoint.x}
             y2={padding.top + plotHeight}
-            stroke="#F43F5E"
+            stroke="#B85D0B"
             strokeDasharray="2 2"
             strokeWidth="1"
           />
@@ -442,7 +401,6 @@ function DailyWasteTrendLineChart({ byDate = [] }) {
           const isHovered = hoveredPoint?.i === i;
           return (
             <g key={pt.data.date || i}>
-              {/* Invisible larger hit area for seamless hovering */}
               <circle
                 cx={pt.x}
                 cy={pt.y}
@@ -452,21 +410,20 @@ function DailyWasteTrendLineChart({ byDate = [] }) {
                 onMouseEnter={() => setHoveredPoint({ ...pt, i })}
                 onMouseLeave={() => setHoveredPoint(null)}
               />
-              {/* Visible dot */}
               <circle
                 cx={pt.x}
                 cy={pt.y}
-                r={isHovered ? 6 : 4}
+                r={isHovered ? 5.5 : 3.5}
                 fill="#FFFFFF"
-                stroke="#F43F5E"
-                strokeWidth={isHovered ? 3 : 2}
-                className="transition-all duration-150 pointer-events-none"
+                stroke="#F28C28"
+                strokeWidth={isHovered ? 2.5 : 2}
+                className="pointer-events-none"
               />
             </g>
           );
         })}
 
-        {/* X Axis Date Labels (display up to 6 evenly spaced labels to prevent crowding) */}
+        {/* X Axis Date Labels */}
         {points.map((pt, i) => {
           const skipInterval = Math.max(1, Math.ceil(points.length / 6));
           const isKeyTick = i === 0 || i === points.length - 1 || i % skipInterval === 0;
@@ -478,7 +435,7 @@ function DailyWasteTrendLineChart({ byDate = [] }) {
               x={pt.x}
               y={padding.top + plotHeight + 20}
               textAnchor="middle"
-              className="text-[10px] font-medium fill-gray-500"
+              className="text-[10px] font-mono fill-mess-inkMuted"
             >
               {formatDateLabel(pt.data.date)}
             </text>
@@ -489,26 +446,30 @@ function DailyWasteTrendLineChart({ byDate = [] }) {
       {/* Floating Hover Tooltip */}
       {hoveredPoint && (
         <div
-          className="pointer-events-none absolute z-20 rounded-md bg-gray-900 px-3 py-2 text-xs text-white shadow-lg -translate-x-1/2 -translate-y-full mb-2"
+          className="pointer-events-none absolute z-20 rounded-lg bg-mess-ink px-3 py-2 text-xs text-mess-surface shadow-[0_8px_24px_rgba(29,41,57,0.16)] -translate-x-1/2 -translate-y-full mb-2"
           style={{
             left: `${(hoveredPoint.x / svgWidth) * 100}%`,
             top: `${(hoveredPoint.y / svgHeight) * 100}%`,
           }}
         >
-          <div className="font-semibold text-gray-200 border-b border-gray-700 pb-1 mb-1">
+          <div className="font-medium text-mess-surface/90 border-b border-white/15 pb-1 mb-1">
             {formatDateLabel(hoveredPoint.data.date)} ({hoveredPoint.data.date})
           </div>
-          <div className="flex justify-between gap-3 text-[11px]">
-            <span className="text-gray-400">Food Wasted:</span>
-            <span className="font-bold text-rose-400">{hoveredPoint.data.totalWastedKg} kg</span>
+          <div className="flex justify-between gap-3 text-[11px] font-mono tabular-nums">
+            <span className="text-mess-surface/70 font-sans">Food Wasted:</span>
+            <span className="font-medium text-mess-accent">{hoveredPoint.data.totalWastedKg} kg</span>
           </div>
-          <div className="flex justify-between gap-3 text-[11px]">
-            <span className="text-gray-400">Food Prepared:</span>
-            <span className="font-medium text-gray-200">{hoveredPoint.data.totalPreparedKg} kg</span>
+          <div className="flex justify-between gap-3 text-[11px] font-mono tabular-nums">
+            <span className="text-mess-surface/70 font-sans">Food Prepared:</span>
+            <span className="font-medium text-mess-surface">
+              {hoveredPoint.data.totalPreparedKg} kg
+            </span>
           </div>
-          <div className="flex justify-between gap-3 text-[11px]">
-            <span className="text-gray-400">Waste Rate:</span>
-            <span className="font-medium text-amber-300">{hoveredPoint.data.wastePercentage}%</span>
+          <div className="flex justify-between gap-3 text-[11px] font-mono tabular-nums">
+            <span className="text-mess-surface/70 font-sans">Waste Rate:</span>
+            <span className="font-medium text-mess-surface">
+              {hoveredPoint.data.wastePercentage}%
+            </span>
           </div>
         </div>
       )}
@@ -518,26 +479,20 @@ function DailyWasteTrendLineChart({ byDate = [] }) {
 
 /**
  * Reusable FoodWasteCharts Component
- *
- * Renders:
- * 1. Meal-wise Food Comparison Grouped Bar Chart (Prepared vs Served vs Wasted)
- * 2. Daily Food Waste Trend Line & Area Chart
- *
- * Adheres to desktop 2-column, mobile single-column layout with Smart Mess design system.
  */
 export function FoodWasteCharts({ analytics, isLoading, error }) {
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="h-80 rounded-xl border border-gray-200 bg-white p-6 shadow-xs animate-pulse">
-          <div className="h-4 w-48 bg-gray-200 rounded mb-2" />
-          <div className="h-3 w-64 bg-gray-100 rounded mb-6" />
-          <div className="h-48 bg-gray-50 rounded-lg" />
+        <div className="h-80 rounded-xl border border-mess-border bg-mess-surface p-6 animate-pulse">
+          <div className="h-4 w-48 bg-mess-raised rounded mb-2" />
+          <div className="h-3 w-64 bg-mess-raised/60 rounded mb-6" />
+          <div className="h-48 bg-mess-bg rounded-lg" />
         </div>
-        <div className="h-80 rounded-xl border border-gray-200 bg-white p-6 shadow-xs animate-pulse">
-          <div className="h-4 w-48 bg-gray-200 rounded mb-2" />
-          <div className="h-3 w-64 bg-gray-100 rounded mb-6" />
-          <div className="h-48 bg-gray-50 rounded-lg" />
+        <div className="h-80 rounded-xl border border-mess-border bg-mess-surface p-6 animate-pulse">
+          <div className="h-4 w-48 bg-mess-raised rounded mb-2" />
+          <div className="h-3 w-64 bg-mess-raised/60 rounded mb-6" />
+          <div className="h-48 bg-mess-bg rounded-lg" />
         </div>
       </div>
     );
@@ -545,9 +500,9 @@ export function FoodWasteCharts({ analytics, isLoading, error }) {
 
   if (error) {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
-        <p className="font-semibold">Unable to display food waste charts</p>
-        <p className="text-xs text-red-600 mt-1">
+      <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-mess-negative">
+        <p className="font-medium">Unable to display food waste charts</p>
+        <p className="text-xs text-mess-negative/90 mt-1">
           {error.message || 'Failed to load visual analytics metrics from the server.'}
         </p>
       </div>
@@ -561,8 +516,8 @@ export function FoodWasteCharts({ analytics, isLoading, error }) {
     <div className="space-y-4" data-testid="food-waste-charts-section">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-bold text-gray-900">Visual Waste Analytics</h3>
-          <p className="text-xs text-gray-500">
+          <h3 className="text-base font-medium text-mess-ink">Visual Waste Analytics</h3>
+          <p className="text-xs text-mess-inkMuted">
             Real-time comparative metrics and chronological waste trends based on verified food logs.
           </p>
         </div>
@@ -572,27 +527,27 @@ export function FoodWasteCharts({ analytics, isLoading, error }) {
         {/* Chart 1: Grouped Bar Chart (Meal-wise Comparison) */}
         <div
           data-testid="chart-meal-comparison"
-          className="flex flex-col justify-between rounded-xl border border-gray-200 bg-white p-5 shadow-xs"
+          className="flex flex-col justify-between rounded-xl border border-mess-border bg-mess-surface p-5 shadow-[0_1px_2px_rgba(29,41,57,0.05)]"
         >
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3 mb-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-mess-border pb-3 mb-3">
               <div>
-                <h4 className="text-sm font-bold text-gray-900">Meal-wise Food Comparison</h4>
-                <p className="text-xs text-gray-500">Prepared vs. Served vs. Wasted (kg)</p>
+                <h4 className="text-sm font-medium text-mess-ink">Meal-wise Food Comparison</h4>
+                <p className="text-xs text-mess-inkMuted">Prepared vs. Served vs. Wasted (kg)</p>
               </div>
 
               {/* Legend */}
               <div className="flex flex-wrap items-center gap-3 text-xs">
-                <span className="flex items-center gap-1.5 font-medium text-gray-700">
-                  <span className="h-2.5 w-2.5 rounded-full bg-blue-500 inline-block" />
+                <span className="flex items-center gap-1.5 font-medium text-mess-inkSecondary">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#475467] inline-block" />
                   Prepared
                 </span>
-                <span className="flex items-center gap-1.5 font-medium text-gray-700">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 inline-block" />
+                <span className="flex items-center gap-1.5 font-medium text-mess-inkSecondary">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#6B9B75] inline-block" />
                   Served
                 </span>
-                <span className="flex items-center gap-1.5 font-medium text-gray-700">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500 inline-block" />
+                <span className="flex items-center gap-1.5 font-medium text-mess-inkSecondary">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#F28C28] inline-block" />
                   Wasted
                 </span>
               </div>
@@ -601,27 +556,26 @@ export function FoodWasteCharts({ analytics, isLoading, error }) {
             <MealComparisonBarChart byMeal={byMeal} />
           </div>
 
-          <div className="border-t border-gray-100 pt-3 mt-2 flex items-center justify-between text-[11px] text-gray-400">
+          <div className="border-t border-mess-border pt-3 mt-2 flex items-center justify-between text-[11px] text-mess-inkMuted font-mono">
             <span>Grouped by physical meal session</span>
             <span>Unit: Kilograms (kg)</span>
           </div>
         </div>
 
-        {/* Chart 2: Line / Area Chart (Daily Waste Trend) */}
+        {/* Chart 2: Line Chart (Daily Waste Trend) */}
         <div
           data-testid="chart-daily-trend"
-          className="flex flex-col justify-between rounded-xl border border-gray-200 bg-white p-5 shadow-xs"
+          className="flex flex-col justify-between rounded-xl border border-mess-border bg-mess-surface p-5 shadow-[0_1px_2px_rgba(29,41,57,0.05)]"
         >
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3 mb-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-mess-border pb-3 mb-3">
               <div>
-                <h4 className="text-sm font-bold text-gray-900">Daily Food Waste Trend</h4>
-                <p className="text-xs text-gray-500">Chronological daily waste tracking</p>
+                <h4 className="text-sm font-medium text-mess-ink">Daily Food Waste Trend</h4>
+                <p className="text-xs text-mess-inkMuted">Chronological daily waste tracking</p>
               </div>
 
-              {/* Indicator */}
-              <div className="flex items-center gap-1.5 text-xs font-medium text-gray-700">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-500 inline-block" />
+              <div className="flex items-center gap-1.5 text-xs font-medium text-mess-inkSecondary">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#F28C28] inline-block" />
                 Food Wasted (kg)
               </div>
             </div>
@@ -629,7 +583,7 @@ export function FoodWasteCharts({ analytics, isLoading, error }) {
             <DailyWasteTrendLineChart byDate={byDate} />
           </div>
 
-          <div className="border-t border-gray-100 pt-3 mt-2 flex items-center justify-between text-[11px] text-gray-400">
+          <div className="border-t border-mess-border pt-3 mt-2 flex items-center justify-between text-[11px] text-mess-inkMuted font-mono">
             <span>Hover on data points to view exact quantities</span>
             <span>Sorted chronologically</span>
           </div>

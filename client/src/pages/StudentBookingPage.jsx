@@ -9,7 +9,28 @@ import {
 import { useCheckIn, useMyQueue, useMarkWaiting, useLiveQueue } from '../hooks/useQueue.js';
 import { BookingStatus, MealType, QueueStatus } from '@shared/types';
 import { FeedbackModal } from '../components/feedback/FeedbackModal.jsx';
-import { SmartMessLogo } from '../components/common/SmartMessLogo.jsx';
+import { AppShell } from '../components/common/AppShell.jsx';
+import {
+  AlertCircleIcon,
+  ArrowRightIcon,
+  CalendarIcon,
+  CheckIcon,
+  ClockIcon,
+  ListOrderedIcon,
+  StarIcon,
+  TicketIcon,
+  UtensilsIcon,
+} from '../components/common/Icons.jsx';
+
+function formatMealBadge(mealType) {
+  if (mealType === MealType.BREAKFAST) {
+    return 'bg-mess-accentSoft text-mess-accentText border-mess-accent/30';
+  }
+  if (mealType === MealType.LUNCH) {
+    return 'bg-mess-positiveSoft text-mess-positiveText border-mess-positive/30';
+  }
+  return 'bg-mess-raised text-mess-inkSecondary border-mess-border';
+}
 
 export default function StudentBookingPage() {
   const { user, logout } = useAuth();
@@ -60,13 +81,38 @@ export default function StudentBookingPage() {
     myBookings?.filter((b) => activeStatuses.includes(b.status)).map((b) => b.menuId),
   );
 
+  const bookedCount =
+    myBookings?.filter((b) => b.status === BookingStatus.BOOKED).length || 0;
+
+  const navItems = [
+    {
+      id: 'browse',
+      label: 'Book Meals',
+      icon: UtensilsIcon,
+    },
+    {
+      id: 'my-bookings',
+      label: 'My Bookings',
+      icon: CalendarIcon,
+      badge: bookedCount > 0 ? bookedCount : undefined,
+    },
+    {
+      id: 'live-queue',
+      label: 'Live Queue',
+      icon: TicketIcon,
+      badge: myQueueData?.hasActiveEntry
+        ? `#${myQueueData.entry?.sequenceNumber}`
+        : undefined,
+    },
+  ];
+
   const handleBookSlot = async (menuId, slotId) => {
     setFeedback(null);
     try {
       await createBookingMutation.mutateAsync({ menuId, slotId });
       setSelectedSlotId(null);
       setSelectedMenuId(null);
-      setFeedback({ type: 'success', message: 'Meal slot booked successfully!' });
+      setFeedback({ type: 'success', message: 'Meal slot booked successfully' });
       setActiveTab('my-bookings');
     } catch (err) {
       const msg =
@@ -81,7 +127,7 @@ export default function StudentBookingPage() {
     setFeedback(null);
     try {
       await checkInMutation.mutateAsync(bookingId);
-      setFeedback({ type: 'success', message: 'Checked in successfully! You are now in line.' });
+      setFeedback({ type: 'success', message: 'Checked in. You are now in the dining queue' });
       setActiveTab('live-queue');
     } catch (err) {
       const msg =
@@ -96,7 +142,7 @@ export default function StudentBookingPage() {
     setFeedback(null);
     try {
       await markWaitingMutation.mutateAsync(entryId);
-      setFeedback({ type: 'success', message: 'You have entered the waiting line!' });
+      setFeedback({ type: 'success', message: 'You have entered the waiting line' });
     } catch (err) {
       const msg =
         err.response?.data?.message ||
@@ -111,7 +157,7 @@ export default function StudentBookingPage() {
     setFeedback(null);
     try {
       await cancelBookingMutation.mutateAsync(bookingId);
-      setFeedback({ type: 'success', message: 'Booking cancelled successfully.' });
+      setFeedback({ type: 'success', message: 'Booking cancelled' });
     } catch (err) {
       const msg =
         err.response?.data?.message ||
@@ -121,182 +167,190 @@ export default function StudentBookingPage() {
     }
   };
 
+  const unratedCheckedIn = myBookings?.find(
+    (b) =>
+      [
+        BookingStatus.CHECKED_IN,
+        BookingStatus.WAITING,
+        BookingStatus.SERVING,
+        BookingStatus.SERVED,
+        'COMPLETED',
+      ].includes(b.status) && !b.feedback,
+  );
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Top Navbar */}
-      <header className="border-b border-gray-200 bg-white shadow-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <SmartMessLogo size="sm" variant="icon-only" />
-            <div>
-              <h1 className="text-lg font-bold text-gray-900 leading-tight">Smart Mess Portal</h1>
-              <p className="text-xs text-gray-500">Student Dining & Meal Booking</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="text-right hidden sm:block">
-              <span className="block text-sm font-medium text-gray-900">{user?.name}</span>
-              <span className="block text-xs text-gray-500">
-                {user?.rollNo ? `Roll No: ${user.rollNo}` : user?.email}
-              </span>
-            </div>
-            <button
-              onClick={logout}
-              className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-red-600"
-            >
-              Sign Out
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        {/* Student Quick Status & Alerts */}
-        <div className="mb-6 space-y-3">
-          {/* Active Queue Alert */}
-          {myQueueData?.hasActiveEntry && myQueueData.entry && (
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/80 p-4">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-lg font-bold text-white">
-                  #{myQueueData.entry.sequenceNumber}
-                </span>
-                <div>
-                  <h3 className="text-sm font-bold text-indigo-950">
-                    You are in the dining queue!
-                  </h3>
-                  <p className="text-xs text-indigo-700">
-                    Status:{' '}
-                    <span className="font-semibold uppercase">{myQueueData.entry.status}</span> •
-                    Estimated wait: {myQueueData.estimatedWaitMinutes ?? 0} mins
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveTab('live-queue')}
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors self-start sm:self-auto"
-              >
-                Track Live Queue →
-              </button>
-            </div>
+    <AppShell
+      portalTitle="Smart Mess Portal"
+      portalSubtitle="Student Dining & Meal Booking"
+      navItems={navItems}
+      activeNavId={activeTab}
+      onSelectNav={setActiveTab}
+      user={user}
+      onLogout={logout}
+      headerRight={
+        <div className="flex items-center gap-3">
+          {user?.rollNo && (
+            <span className="hidden sm:inline-block text-xs font-mono text-mess-inkMuted">
+              Roll No: {user.rollNo}
+            </span>
           )}
-
-          {/* Pending Feedback Prompt */}
-          {(() => {
-            const unratedCheckedIn = myBookings?.find(
-              (b) =>
-                [BookingStatus.CHECKED_IN, BookingStatus.WAITING, BookingStatus.SERVING, BookingStatus.SERVED, 'COMPLETED'].includes(b.status) &&
-                !b.feedback,
-            );
-            if (!unratedCheckedIn) return null;
-            return (
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4">
+          {myQueueData?.hasActiveEntry && myQueueData.entry && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('live-queue')}
+              className="inline-flex items-center gap-2 h-8 px-3 rounded-lg bg-mess-accentSoft border border-mess-accent/30 text-xs font-medium text-mess-accentText hover:bg-mess-accent hover:text-mess-accentInk transition-colors duration-150 ease-unslop"
+            >
+              <span className="font-mono tabular-nums">
+                Ticket #{myQueueData.entry.sequenceNumber}
+              </span>
+            </button>
+          )}
+        </div>
+      }
+    >
+      <div className="space-y-6 animate-enter-calm">
+        {/* Student Quick Status & Alerts */}
+        {(myQueueData?.hasActiveEntry && myQueueData.entry) || unratedCheckedIn ? (
+          <div className="space-y-3">
+            {/* Active Queue Alert */}
+            {myQueueData?.hasActiveEntry && myQueueData.entry && (
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-mess-border bg-mess-surface p-4 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500 text-lg text-white">
-                    ★
+                  <span className="flex h-10 px-3 items-center justify-center rounded-lg bg-mess-accent text-sm font-mono font-medium tabular-nums text-mess-accentInk shrink-0">
+                    #{myQueueData.entry.sequenceNumber}
                   </span>
                   <div>
-                    <h3 className="text-sm font-bold text-amber-950">How was your recent meal?</h3>
-                    <p className="text-xs text-amber-800">
-                      Share your rating and feedback for{' '}
-                      {unratedCheckedIn.menu?.mealType || 'your meal'} to help optimize future food
-                      quality!
+                    <h3 className="text-sm font-medium text-mess-ink">
+                      You are in the dining queue
+                    </h3>
+                    <p className="text-xs text-mess-inkSecondary mt-0.5">
+                      Status: <span className="font-medium text-mess-ink">{myQueueData.entry.status}</span>
+                      {' · '}
+                      Estimated wait:{' '}
+                      <span className="font-mono tabular-nums">
+                        {myQueueData.estimatedWaitMinutes ?? 0} mins
+                      </span>
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('live-queue')}
+                  className="inline-flex items-center gap-1.5 h-9 rounded-lg bg-mess-ink px-4 text-xs font-medium text-white hover:bg-mess-ink/90 transition-colors duration-150 ease-unslop self-start sm:self-auto"
+                >
+                  <span>Track Live Queue</span>
+                  <ArrowRightIcon size={14} />
+                </button>
+              </div>
+            )}
+
+            {/* Pending Feedback Prompt */}
+            {unratedCheckedIn && (
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-mess-border bg-mess-surface p-4 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-mess-accentSoft text-mess-accentText border border-mess-accent/30 shrink-0">
+                    <StarIcon size={18} filled />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-medium text-mess-ink">Rate your recent meal</h3>
+                    <p className="text-xs text-mess-inkSecondary mt-0.5">
+                      Share your rating for {unratedCheckedIn.menu?.mealType || 'your meal'} to help
+                      the kitchen team improve quality.
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setFeedbackModalBooking(unratedCheckedIn)}
-                  className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700 transition-colors self-start sm:self-auto"
+                  className="inline-flex items-center gap-1.5 h-9 rounded-lg border border-mess-border bg-mess-raised px-4 text-xs font-medium text-mess-ink hover:bg-mess-accent hover:text-mess-accentInk hover:border-mess-accent transition-colors duration-150 ease-unslop self-start sm:self-auto"
                 >
-                  Rate Meal Now ★
+                  <StarIcon size={14} filled className="text-mess-accent" />
+                  <span>Rate Meal Now</span>
                 </button>
               </div>
-            );
-          })()}
-        </div>
+            )}
+          </div>
+        ) : null}
 
-        {/* Navigation Tabs */}
-        <div className="mb-6 border-b border-gray-200">
-          <nav className="-mb-px flex space-x-8">
-            <button
-              onClick={() => setActiveTab('browse')}
-              className={`whitespace-nowrap border-b-2 py-3 px-1 text-sm font-medium transition-colors ${
-                activeTab === 'browse'
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
-              }`}
-            >
-              Book Meals
-            </button>
-            <button
-              onClick={() => setActiveTab('my-bookings')}
-              className={`whitespace-nowrap border-b-2 py-3 px-1 text-sm font-medium transition-colors ${
-                activeTab === 'my-bookings'
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
-              }`}
-            >
-              My Bookings
-              {myBookings &&
-                myBookings.filter((b) => b.status === BookingStatus.BOOKED).length > 0 && (
-                  <span className="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">
-                    {myBookings.filter((b) => b.status === BookingStatus.BOOKED).length}
-                  </span>
-                )}
-            </button>
-            <button
-              onClick={() => setActiveTab('live-queue')}
-              className={`whitespace-nowrap border-b-2 py-3 px-1 text-sm font-medium transition-colors ${
-                activeTab === 'live-queue'
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
-              }`}
-            >
-              Live Queue
-              {myQueueData?.hasActiveEntry && (
-                <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-                  #{myQueueData.entry?.sequenceNumber}
-                </span>
-              )}
-            </button>
-          </nav>
-        </div>
-
+        {/* Action Feedback Banner */}
         {feedback && (
           <div
-            className={`mb-6 rounded-md p-4 text-sm ${
+            role="status"
+            className={`flex items-start gap-2.5 rounded-xl p-4 text-sm border animate-fadeIn ${
               feedback.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                : 'bg-red-50 text-red-800 border border-red-200'
+                ? 'bg-mess-positiveSoft text-mess-positiveText border-mess-positive/30'
+                : 'bg-red-50 text-mess-negative border-red-200'
             }`}
           >
-            {feedback.message}
+            {feedback.type === 'success' ? (
+              <CheckIcon size={16} className="mt-0.5 shrink-0" />
+            ) : (
+              <AlertCircleIcon size={16} className="mt-0.5 shrink-0" />
+            )}
+            <span>{feedback.message}</span>
           </div>
         )}
 
         {/* Tab 1: Browse & Book */}
         {activeTab === 'browse' && (
           <div className="space-y-6">
-            {/* Date Selector */}
-            <div className="flex items-center gap-4 bg-white p-4 rounded-lg border border-gray-200">
-              <label htmlFor="service-date-select" className="text-sm font-medium text-gray-700">
-                Select Date:
-              </label>
-              <input
-                id="service-date-select"
-                type="date"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="rounded border border-gray-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
-              />
+            {/* Header & Date Selector */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-xl bg-mess-surface p-4 border border-mess-border shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+              <div>
+                <h2 className="text-base font-medium text-mess-ink">Daily meal schedule</h2>
+                <p className="text-xs text-mess-inkMuted mt-0.5">
+                  Choose a service window to reserve your seat in advance
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <label
+                  htmlFor="service-date-select"
+                  className="text-xs font-medium text-mess-inkSecondary whitespace-nowrap"
+                >
+                  Select Date:
+                </label>
+                <input
+                  id="service-date-select"
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  className="h-9 rounded-lg border border-mess-border bg-mess-bg/70 px-3 text-sm font-mono tabular-nums text-mess-ink focus:bg-mess-surface focus:border-mess-accent focus:outline-none focus:ring-2 focus:ring-mess-accent/15 transition-colors duration-150"
+                />
+              </div>
             </div>
 
             {loadingMenus ? (
-              <div className="py-12 text-center text-gray-500">Loading daily menus...</div>
+              <div className="space-y-6 animate-pulse">
+                {[...Array(2)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="rounded-xl border border-mess-border bg-mess-surface p-5 sm:p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)] space-y-4"
+                  >
+                    <div className="flex items-center justify-between border-b border-mess-border pb-4">
+                      <div className="flex items-center gap-3">
+                        <div className="h-6 w-24 rounded-md bg-mess-raised" />
+                        <div className="h-5 w-44 rounded bg-mess-raised" />
+                      </div>
+                      <div className="h-4 w-24 rounded bg-mess-raised/70" />
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <div className="h-7 w-28 rounded-md bg-mess-raised/70" />
+                      <div className="h-7 w-32 rounded-md bg-mess-raised/70" />
+                      <div className="h-7 w-24 rounded-md bg-mess-raised/70" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 pt-2">
+                      {[...Array(4)].map((__, j) => (
+                        <div
+                          key={j}
+                          className="h-16 rounded-lg bg-mess-bg/70 border border-mess-border"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
             ) : menuError ? (
-              <div className="py-12 text-center text-red-500">
+              <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center text-sm text-mess-negative">
                 Failed to load menus. Please try again.
               </div>
             ) : menus && menus.length > 0 ? (
@@ -305,24 +359,20 @@ export default function StudentBookingPage() {
                   const hasActiveBooking = activeBookedMenuIds.has(menu.id);
 
                   return (
-                    <div
+                    <section
                       key={menu.id}
-                      className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm"
+                      className="rounded-xl border border-mess-border bg-mess-surface p-5 sm:p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)] transition-colors duration-150 hover:border-mess-inkMuted/35"
                     >
-                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-gray-100 pb-4">
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-mess-border pb-4">
                         <div className="flex items-center gap-3">
                           <span
-                            className={`rounded-md px-2.5 py-1 text-xs font-semibold uppercase ${
-                              menu.mealType === MealType.BREAKFAST
-                                ? 'bg-amber-100 text-amber-800'
-                                : menu.mealType === MealType.LUNCH
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-indigo-100 text-indigo-800'
-                            }`}
+                            className={`rounded-md border px-2.5 py-1 text-xs font-medium ${formatMealBadge(
+                              menu.mealType,
+                            )}`}
                           >
                             {menu.mealType}
                           </span>
-                          <h2 className="text-base font-semibold text-gray-900">
+                          <h2 className="text-base font-medium text-mess-ink">
                             {new Date(menu.date).toLocaleDateString(undefined, {
                               weekday: 'long',
                               month: 'short',
@@ -331,40 +381,43 @@ export default function StudentBookingPage() {
                           </h2>
                         </div>
                         {hasActiveBooking && (
-                          <span className="inline-flex items-center rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700 border border-green-200">
-                            ✓ You have an active booking for this meal
+                          <span className="inline-flex items-center gap-1.5 rounded-md bg-mess-positiveSoft px-2.5 py-1 text-xs font-medium text-mess-positiveText border border-mess-positive/30">
+                            <CheckIcon size={14} />
+                            <span>You have an active booking for this meal</span>
                           </span>
                         )}
                       </div>
 
                       {/* Dishes in this meal */}
                       <div className="mt-4">
-                        <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
-                          Menu Dishes
+                        <h3 className="text-xs font-medium text-mess-inkMuted mb-2">
+                          Menu dishes
                         </h3>
                         {menu.dishes && menu.dishes.length > 0 ? (
                           <div className="flex flex-wrap gap-2">
                             {menu.dishes.map((dish) => (
                               <span
                                 key={dish.id}
-                                className="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-800"
+                                className="inline-flex items-center rounded-md bg-mess-raised/75 border border-mess-border px-2.5 py-1 text-xs font-medium text-mess-ink"
                               >
                                 {dish.dishName}
                                 {dish.dishCategory && (
-                                  <span className="ml-1 text-gray-400">({dish.dishCategory})</span>
+                                  <span className="ml-1.5 text-mess-inkMuted font-normal">
+                                    · {dish.dishCategory}
+                                  </span>
                                 )}
                               </span>
                             ))}
                           </div>
                         ) : (
-                          <p className="text-xs text-gray-400 italic">Dishes not listed yet.</p>
+                          <p className="text-xs text-mess-inkMuted">Dishes not listed yet.</p>
                         )}
                       </div>
 
                       {/* Time Slots Selection */}
-                      <div className="mt-6 border-t border-gray-100 pt-4">
-                        <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">
-                          Select a Dining Time Slot
+                      <div className="mt-6 border-t border-mess-border pt-4">
+                        <h3 className="text-xs font-medium text-mess-inkMuted mb-3">
+                          Select a dining time slot
                         </h3>
                         {menu.slots && menu.slots.length > 0 ? (
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
@@ -407,37 +460,39 @@ export default function StudentBookingPage() {
                                     setSelectedSlotId(slot.id);
                                     setSelectedMenuId(menu.id);
                                   }}
-                                  className={`rounded-lg border p-3 text-left transition-all ${
+                                  className={`rounded-lg border p-3 text-left transition-colors duration-150 ease-unslop ${
                                     isSelected
-                                      ? 'border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-600'
+                                      ? 'border-mess-accent bg-mess-accentSoft ring-2 ring-mess-accent/30'
                                       : isFull || isPast || hasActiveBooking
-                                        ? 'border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed'
-                                        : 'border-gray-200 bg-white hover:border-indigo-300 hover:shadow-sm'
+                                        ? 'border-mess-border bg-mess-raised/40 opacity-55 cursor-not-allowed'
+                                        : 'border-mess-border bg-mess-bg/50 hover:bg-mess-surface hover:border-mess-inkMuted/40'
                                   }`}
                                 >
-                                  <div className="font-semibold text-gray-900 text-sm">
+                                  <div className="font-mono font-medium text-mess-ink text-sm tabular-nums">
                                     {startTimeFormatted} – {endTimeFormatted}
                                   </div>
-                                  <div className="mt-1 flex items-center justify-between text-xs">
+                                  <div className="mt-1.5 flex items-center justify-between text-xs">
                                     <span
-                                      className={`font-medium ${
+                                      className={`font-medium tabular-nums ${
                                         isFull
-                                          ? 'text-red-600'
+                                          ? 'text-mess-negative'
                                           : remaining <= 5
-                                            ? 'text-amber-600'
-                                            : 'text-emerald-600'
+                                            ? 'text-mess-warning'
+                                            : 'text-mess-positiveText'
                                       }`}
                                     >
                                       {isFull ? 'Full' : `${remaining} seats left`}
                                     </span>
-                                    <span className="text-gray-400">Total: {slot.capacity}</span>
+                                    <span className="font-mono text-mess-inkMuted tabular-nums">
+                                      /{slot.capacity}
+                                    </span>
                                   </div>
                                 </button>
                               );
                             })}
                           </div>
                         ) : (
-                          <p className="text-xs text-gray-400 italic">
+                          <p className="text-xs text-mess-inkMuted">
                             No slots available for this meal.
                           </p>
                         )}
@@ -445,21 +500,21 @@ export default function StudentBookingPage() {
 
                       {/* Confirm Booking Action */}
                       {selectedMenuId === menu.id && selectedSlotId && (
-                        <div className="mt-6 flex items-center justify-between rounded-lg bg-indigo-50 p-4 border border-indigo-200">
+                        <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg bg-mess-accentSoft p-4 border border-mess-accent/25 animate-fadeIn">
                           <div>
-                            <span className="text-sm font-semibold text-indigo-900">
+                            <span className="text-sm font-medium text-mess-ink">
                               Slot Selected
                             </span>
-                            <p className="text-xs text-indigo-700">
-                              Click Confirm to reserve your seat.
+                            <p className="text-xs text-mess-inkSecondary mt-0.5">
+                              Confirm to reserve your seat for this dining window.
                             </p>
                           </div>
-                          <div className="flex gap-2">
+                          <div className="flex items-center gap-2">
                             <button
                               type="button"
                               onClick={() => handleBookSlot(menu.id, selectedSlotId)}
                               disabled={createBookingMutation.isPending}
-                              className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                              className="h-9 rounded-lg bg-mess-accent px-4 text-xs font-medium text-mess-accentInk hover:bg-mess-accentHover active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop disabled:opacity-50"
                             >
                               Confirm Booking
                             </button>
@@ -469,19 +524,19 @@ export default function StudentBookingPage() {
                                 setSelectedSlotId(null);
                                 setSelectedMenuId(null);
                               }}
-                              className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                              className="h-9 rounded-lg border border-mess-border bg-mess-surface px-3 text-xs font-medium text-mess-inkSecondary hover:bg-mess-raised hover:text-mess-ink transition-colors duration-150 ease-unslop"
                             >
                               Cancel
                             </button>
                           </div>
                         </div>
                       )}
-                    </div>
+                    </section>
                   );
                 })}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-gray-300 p-12 text-center text-gray-500 bg-white">
+              <div className="rounded-xl border border-dashed border-mess-border p-12 text-center text-sm text-mess-inkMuted bg-mess-surface">
                 No meal services scheduled for {selectedDate}.
               </div>
             )}
@@ -491,12 +546,36 @@ export default function StudentBookingPage() {
         {/* Tab 2: My Bookings */}
         {activeTab === 'my-bookings' && (
           <div className="space-y-4">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">My Meal Bookings</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-medium text-mess-ink">My Meal Bookings</h2>
+              {myBookings && myBookings.length > 0 && (
+                <span className="text-xs font-mono tabular-nums text-mess-inkMuted">
+                  {myBookings.length} total
+                </span>
+              )}
+            </div>
 
             {loadingBookings ? (
-              <div className="py-12 text-center text-gray-500">Loading your bookings...</div>
+              <div className="space-y-3 animate-pulse">
+                {[...Array(2)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="rounded-xl border border-mess-border bg-mess-surface p-5 shadow-[0_1px_2px_rgba(29,41,57,0.05)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center gap-2">
+                        <div className="h-5 w-20 rounded-md bg-mess-raised" />
+                        <div className="h-5 w-16 rounded-md bg-mess-raised/70" />
+                      </div>
+                      <div className="h-4 w-48 rounded bg-mess-raised" />
+                      <div className="h-3 w-36 rounded bg-mess-raised/70" />
+                    </div>
+                    <div className="h-9 w-28 rounded-lg bg-mess-raised" />
+                  </div>
+                ))}
+              </div>
             ) : myBookings && myBookings.length > 0 ? (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {myBookings.map((b) => {
                   const isBooked = b.status === BookingStatus.BOOKED;
 
@@ -518,22 +597,18 @@ export default function StudentBookingPage() {
                   return (
                     <div
                       key={b.id}
-                      className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm transition-all flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+                      className="rounded-xl border border-mess-border bg-mess-surface p-5 shadow-[0_1px_2px_rgba(29,41,57,0.05)] transition-colors duration-150 hover:border-mess-inkMuted/35 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
                     >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-3">
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2.5">
                           <span
-                            className={`rounded px-2 py-0.5 text-xs font-semibold uppercase ${
-                              b.menu?.mealType === MealType.BREAKFAST
-                                ? 'bg-amber-100 text-amber-800'
-                                : b.menu?.mealType === MealType.LUNCH
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-indigo-100 text-indigo-800'
-                            }`}
+                            className={`rounded-md border px-2 py-0.5 text-xs font-medium ${formatMealBadge(
+                              b.menu?.mealType,
+                            )}`}
                           >
                             {b.menu?.mealType}
                           </span>
-                          <span className="font-semibold text-gray-900 text-sm">
+                          <span className="font-medium text-mess-ink text-sm">
                             {b.menu?.date
                               ? new Date(b.menu.date).toLocaleDateString(undefined, {
                                   weekday: 'short',
@@ -544,25 +619,28 @@ export default function StudentBookingPage() {
                               : '—'}
                           </span>
                           <span
-                            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                              isBooked ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'
+                            className={`rounded-md px-2 py-0.5 text-xs font-mono border ${
+                              isBooked
+                                ? 'bg-mess-positiveSoft text-mess-positiveText border-mess-positive/30'
+                                : 'bg-mess-raised text-mess-inkSecondary border-mess-border'
                             }`}
                           >
                             {b.status}
                           </span>
                         </div>
 
-                        <div className="text-xs text-gray-600">
-                          Time Slot:{' '}
-                          <span className="font-semibold text-gray-900">
+                        <div className="text-xs text-mess-inkSecondary flex items-center gap-1.5">
+                          <ClockIcon size={14} className="text-mess-inkMuted" />
+                          <span>Time slot:</span>
+                          <span className="font-mono font-medium text-mess-ink tabular-nums">
                             {slotStartFormatted} – {slotEndFormatted}
                           </span>
                         </div>
 
                         {b.menu?.dishes && b.menu.dishes.length > 0 && (
-                          <div className="text-xs text-gray-500 pt-1">
+                          <div className="text-xs text-mess-inkMuted pt-0.5">
                             Dishes:{' '}
-                            <span className="text-gray-700">
+                            <span className="text-mess-inkSecondary">
                               {b.menu.dishes.map((d) => d.dishName).join(', ')}
                             </span>
                           </div>
@@ -570,12 +648,12 @@ export default function StudentBookingPage() {
                       </div>
 
                       {isBooked && (
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 shrink-0">
                           <button
                             type="button"
                             onClick={() => handleCheckIn(b.id)}
                             disabled={checkInMutation.isPending}
-                            className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
+                            className="h-9 rounded-lg bg-mess-accent px-3.5 text-xs font-medium text-mess-accentInk hover:bg-mess-accentHover active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop disabled:opacity-50"
                           >
                             {checkInMutation.isPending ? 'Checking in...' : 'Check In'}
                           </button>
@@ -583,28 +661,33 @@ export default function StudentBookingPage() {
                             type="button"
                             onClick={() => handleCancelBooking(b.id)}
                             disabled={cancelBookingMutation.isPending}
-                            className="rounded-md border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 hover:border-red-400 disabled:opacity-50"
+                            className="h-9 rounded-lg border border-red-200 bg-mess-surface px-3.5 text-xs font-medium text-mess-negative hover:bg-red-50 transition-colors duration-150 ease-unslop disabled:opacity-50"
                           >
                             Cancel Booking
                           </button>
                         </div>
                       )}
 
-                      {[BookingStatus.CHECKED_IN, BookingStatus.WAITING, BookingStatus.SERVING, BookingStatus.SERVED, 'COMPLETED'].includes(b.status) && (
-                        <div className="flex flex-col sm:items-end gap-1.5">
+                      {[
+                        BookingStatus.CHECKED_IN,
+                        BookingStatus.WAITING,
+                        BookingStatus.SERVING,
+                        BookingStatus.SERVED,
+                        'COMPLETED',
+                      ].includes(b.status) && (
+                        <div className="flex flex-col sm:items-end gap-1.5 shrink-0">
                           {b.feedback ? (
                             <div className="flex items-center gap-2.5">
                               <div className="text-left sm:text-right">
-                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
-                                  <span>★</span>
-                                  <span>Rated {b.feedback.rating}/5</span>
-                                  <span className="text-amber-500 font-bold">{'★'.repeat(b.feedback.rating)}</span>
-                                  <span className="text-gray-500 font-medium">
+                                <span className="inline-flex items-center gap-1.5 rounded-md bg-mess-raised border border-mess-border px-2.5 py-1 text-xs font-medium text-mess-ink">
+                                  <StarIcon size={13} filled className="text-mess-accent" />
+                                  <span>Rated</span>
+                                  <span className="font-mono tabular-nums">
                                     ({b.feedback.rating}/5)
                                   </span>
                                 </span>
                                 {b.feedback.comment && (
-                                  <p className="text-[11px] text-gray-500 italic max-w-xs truncate mt-0.5">
+                                  <p className="text-xs text-mess-inkMuted max-w-xs truncate mt-1">
                                     "{b.feedback.comment}"
                                   </p>
                                 )}
@@ -612,7 +695,7 @@ export default function StudentBookingPage() {
                               <button
                                 type="button"
                                 onClick={() => setFeedbackModalBooking(b)}
-                                className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 hover:text-indigo-600 transition-colors"
+                                className="h-8 rounded-lg border border-mess-border bg-mess-surface px-2.5 text-xs font-medium text-mess-inkSecondary hover:bg-mess-raised hover:text-mess-ink transition-colors duration-150"
                                 aria-label="Edit Rating"
                               >
                                 Edit Rating
@@ -622,9 +705,9 @@ export default function StudentBookingPage() {
                             <button
                               type="button"
                               onClick={() => setFeedbackModalBooking(b)}
-                              className="inline-flex items-center gap-1.5 rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-amber-600 transition-colors"
+                              className="inline-flex items-center gap-1.5 h-9 rounded-lg border border-mess-border bg-mess-raised px-3.5 text-xs font-medium text-mess-ink hover:bg-mess-accent hover:text-mess-accentInk hover:border-mess-accent transition-colors duration-150 ease-unslop"
                             >
-                              <span>★</span>
+                              <StarIcon size={14} filled className="text-mess-accent" />
                               <span>Rate Meal</span>
                             </button>
                           )}
@@ -635,59 +718,79 @@ export default function StudentBookingPage() {
                 })}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-gray-300 p-12 text-center text-gray-500 bg-white">
-                You have no meal bookings yet. Switch to "Book Meals" to reserve a time slot!
+              <div className="rounded-xl border border-dashed border-mess-border p-12 text-center text-sm text-mess-inkMuted bg-mess-surface">
+                You have no meal bookings yet. Switch to Book Meals to reserve a time slot.
               </div>
             )}
           </div>
         )}
 
-        {/* Live Queue Tab */}
+        {/* Tab 3: Live Queue */}
         {activeTab === 'live-queue' && (
           <div className="space-y-6">
-            {/* Student's Personal Ticket */}
+            {/* Student's Personal Ticket — Primary Moment */}
             {myQueueData?.hasActiveEntry && myQueueData.entry ? (
-              <div className="overflow-hidden rounded-xl border border-indigo-200 bg-white shadow-md">
-                <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-5 text-white">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="text-xs uppercase tracking-wider text-indigo-200 font-semibold">
-                        Your Live Dining Ticket
-                      </span>
-                      <h3 className="text-2xl font-black mt-1">
-                        Queue Ticket #{myQueueData.entry.sequenceNumber}
-                      </h3>
-                    </div>
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-bold ${
-                        myQueueData.entry.status === QueueStatus.SERVING
-                          ? 'bg-emerald-400 text-emerald-950 animate-pulse'
-                          : myQueueData.entry.status === QueueStatus.WAITING
-                            ? 'bg-amber-300 text-amber-950'
-                            : 'bg-white text-indigo-900'
-                      }`}
-                    >
-                      {myQueueData.entry.status === QueueStatus.SERVING
-                        ? 'NOW SERVING'
-                        : myQueueData.entry.status === QueueStatus.WAITING
-                          ? 'WAITING IN LINE'
-                          : myQueueData.entry.status}
+              <div className="overflow-hidden rounded-2xl border border-mess-border bg-mess-surface shadow-[0_1px_2px_rgba(29,41,57,0.05),0_8px_24px_rgba(31,27,22,0.06)]">
+                {/* Ticket Header */}
+                <div className="px-6 py-5 border-b border-mess-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div>
+                    <span className="text-xs font-medium text-mess-inkMuted">
+                      Live dining ticket
                     </span>
+                    <h3 className="text-2xl font-medium font-mono tabular-nums text-mess-ink mt-0.5">
+                      Queue Ticket #{myQueueData.entry.sequenceNumber}
+                    </h3>
                   </div>
+                  <span
+                    className={`inline-flex items-center gap-2 self-start sm:self-auto rounded-md px-3 py-1.5 text-xs font-medium border ${
+                      myQueueData.entry.status === QueueStatus.SERVING
+                        ? 'bg-mess-positiveSoft text-mess-positiveText border-mess-positive/30'
+                        : myQueueData.entry.status === QueueStatus.WAITING
+                          ? 'bg-mess-accentSoft text-mess-accentText border-mess-accent/30'
+                          : 'bg-mess-raised text-mess-inkSecondary border-mess-border'
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        myQueueData.entry.status === QueueStatus.SERVING
+                          ? 'bg-mess-positive'
+                          : myQueueData.entry.status === QueueStatus.WAITING
+                            ? 'bg-mess-accent'
+                            : 'bg-mess-inkMuted'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    {myQueueData.entry.status === QueueStatus.SERVING
+                      ? 'NOW SERVING'
+                      : myQueueData.entry.status === QueueStatus.WAITING
+                        ? 'WAITING IN LINE'
+                        : myQueueData.entry.status}
+                  </span>
+                </div>
+
+                {/* Perforated Signature Divider */}
+                <div className="relative flex items-center bg-mess-bg/40">
+                  <div className="h-4 w-2 rounded-r-full bg-mess-bg border-y border-r border-mess-border shrink-0" />
+                  <div className="flex-1 border-t border-dashed border-mess-inkMuted/25 mx-2" />
+                  <div className="h-4 w-2 rounded-l-full bg-mess-bg border-y border-l border-mess-border shrink-0" />
                 </div>
 
                 <div className="p-6">
                   {myQueueData.entry.status === QueueStatus.CHECKED_IN && (
-                    <div className="rounded-lg bg-blue-50 border border-blue-200 p-6 text-center">
-                      <p className="text-base font-semibold text-blue-900">✓ Check-in Verified!</p>
-                      <p className="mt-1 text-sm text-blue-700">
-                        When you are ready to receive food at the counter, click below to join the
-                        active waiting line.
+                    <div className="rounded-xl bg-mess-bg/70 border border-mess-border p-6 text-center">
+                      <p className="inline-flex items-center gap-1.5 text-base font-medium text-mess-ink">
+                        <CheckIcon size={18} className="text-mess-positive" />
+                        <span>Check-in verified</span>
+                      </p>
+                      <p className="mt-1.5 text-sm text-mess-inkSecondary max-w-md mx-auto">
+                        When you are ready to collect food at the counter, join the active waiting
+                        line below.
                       </p>
                       <button
+                        type="button"
                         onClick={() => handleJoinWaitingLine(myQueueData.entry.id)}
                         disabled={markWaitingMutation.isPending}
-                        className="mt-4 rounded-md bg-indigo-600 px-6 py-2.5 text-sm font-bold text-white shadow-md hover:bg-indigo-700 disabled:opacity-50"
+                        className="mt-4 h-10 rounded-lg bg-mess-accent px-6 text-sm font-medium text-mess-accentInk hover:bg-mess-accentHover active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop disabled:opacity-50"
                       >
                         {markWaitingMutation.isPending ? 'Entering line...' : 'Join Waiting Line'}
                       </button>
@@ -695,117 +798,127 @@ export default function StudentBookingPage() {
                   )}
 
                   {myQueueData.entry.status === QueueStatus.WAITING && (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 text-center">
-                      <div className="rounded-lg bg-amber-50 p-4 border border-amber-200">
-                        <span className="text-xs font-medium text-amber-700">
-                          Your Position in Line
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                      <div className="rounded-xl bg-mess-bg/70 p-4 border border-mess-border">
+                        <span className="text-xs font-medium text-mess-inkMuted flex items-center gap-1.5">
+                          <ListOrderedIcon size={14} />
+                          Position in line
                         </span>
-                        <div className="mt-1 text-3xl font-extrabold text-amber-900">
+                        <div className="mt-2 text-3xl font-medium font-mono tabular-nums text-mess-ink">
                           #{myQueueData.position}
                         </div>
-                        <p className="text-xs text-amber-600 mt-1">
+                        <p className="text-xs text-mess-inkSecondary mt-1">
                           {myQueueData.aheadCount === 0
-                            ? 'You are next in line!'
-                            : `${myQueueData.aheadCount} student(s) ahead of you`}
+                            ? 'You are next in line'
+                            : `${myQueueData.aheadCount} student(s) ahead`}
                         </p>
                       </div>
 
-                      <div className="rounded-lg bg-indigo-50 p-4 border border-indigo-200">
-                        <span className="text-xs font-medium text-indigo-700">
-                          Currently Serving
+                      <div className="rounded-xl bg-mess-bg/70 p-4 border border-mess-border">
+                        <span className="text-xs font-medium text-mess-inkMuted flex items-center gap-1.5">
+                          <TicketIcon size={14} />
+                          Currently serving
                         </span>
-                        <div className="mt-1 text-3xl font-extrabold text-indigo-900">
+                        <div className="mt-2 text-3xl font-medium font-mono tabular-nums text-mess-accentText">
                           {myQueueData.currentlyServingSequence
                             ? `#${myQueueData.currentlyServingSequence}`
                             : '—'}
                         </div>
-                        <p className="text-xs text-indigo-600 mt-1">Active ticket at counter</p>
+                        <p className="text-xs text-mess-inkSecondary mt-1">
+                          Active ticket at counter
+                        </p>
                       </div>
 
-                      <div className="rounded-lg bg-emerald-50 p-4 border border-emerald-200">
-                        <span className="text-xs font-medium text-emerald-700">Estimated Wait</span>
-                        <div className="mt-1 text-3xl font-extrabold text-emerald-900">
+                      <div className="rounded-xl bg-mess-bg/70 p-4 border border-mess-border">
+                        <span className="text-xs font-medium text-mess-inkMuted flex items-center gap-1.5">
+                          <ClockIcon size={14} />
+                          Estimated wait
+                        </span>
+                        <div className="mt-2 text-3xl font-medium font-mono tabular-nums text-mess-ink">
                           ~{myQueueData.estimatedWaitMinutes || 1} min
                         </div>
-                        <p className="text-xs text-emerald-600 mt-1">
-                          Calculated from prep & service rate
+                        <p className="text-xs text-mess-inkSecondary mt-1">
+                          Based on current service rate
                         </p>
                       </div>
                     </div>
                   )}
 
                   {myQueueData.entry.status === QueueStatus.SERVING && (
-                    <div className="rounded-lg bg-emerald-500 p-6 text-center text-white shadow-lg animate-pulse">
-                      <h4 className="text-2xl font-black">
-                        🎉 Now Serving Ticket #{myQueueData.entry.sequenceNumber}!
+                    <div className="rounded-xl bg-mess-positiveSoft border border-mess-positive/30 p-6 text-center">
+                      <h4 className="text-xl font-medium text-mess-positiveText font-mono tabular-nums">
+                        Now Serving Ticket #{myQueueData.entry.sequenceNumber}
                       </h4>
-                      <p className="mt-1 text-sm font-medium text-emerald-100">
-                        Please proceed to the food service counter to collect your meal plate.
+                      <p className="mt-1.5 text-sm text-mess-inkSecondary">
+                        Please proceed to the food service counter to collect your meal.
                       </p>
                     </div>
                   )}
 
                   {myQueueData.entry.status === QueueStatus.SERVED && (
-                    <div className="rounded-lg bg-gray-50 border border-gray-200 p-4 text-center">
-                      <p className="text-sm font-bold text-gray-800">✓ Meal Served</p>
-                      <p className="text-xs text-gray-500 mt-1">
-                        Thank you for dining with Smart Mess!
+                    <div className="rounded-xl bg-mess-bg/70 border border-mess-border p-4 text-center">
+                      <p className="inline-flex items-center gap-1.5 text-sm font-medium text-mess-ink">
+                        <CheckIcon size={16} className="text-mess-positive" />
+                        <span>Meal served</span>
+                      </p>
+                      <p className="text-xs text-mess-inkMuted mt-1">
+                        Thank you for dining with Smart Mess Queue.
                       </p>
                     </div>
                   )}
                 </div>
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-gray-300 bg-white p-12 text-center text-gray-500 shadow-sm">
-                <p className="font-semibold text-gray-700">No Active Queue Ticket</p>
-                <p className="mt-1 text-xs text-gray-500">
-                  Switch to "My Bookings" and click "Check In" on your booked meal when you arrive
-                  at the dining hall.
+              <div className="rounded-xl border border-dashed border-mess-border bg-mess-surface p-12 text-center text-mess-inkMuted">
+                <p className="font-medium text-mess-ink text-sm">No active queue ticket</p>
+                <p className="mt-1 text-xs text-mess-inkSecondary max-w-md mx-auto">
+                  Switch to My Bookings and select Check In on your booked meal when you arrive at
+                  the dining hall.
                 </p>
               </div>
             )}
 
             {/* Public Live Queue Board */}
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between border-b border-gray-200 pb-3">
+            <div className="rounded-xl border border-mess-border bg-mess-surface p-6 shadow-[0_1px_2px_rgba(29,41,57,0.05)]">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-mess-border pb-3">
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">Dining Hall Queue Status</h3>
-                  <p className="text-xs text-gray-500">Real-time live counter updates</p>
+                  <h3 className="text-base font-medium text-mess-ink">
+                    Dining hall queue status
+                  </h3>
+                  <p className="text-xs text-mess-inkMuted">Real-time counter summary</p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
-                  Live Updates Active
+                <span className="inline-flex items-center gap-2 self-start sm:self-auto rounded-md bg-mess-raised px-2.5 py-1 text-xs font-medium text-mess-inkSecondary border border-mess-border">
+                  <span className="h-1.5 w-1.5 rounded-full bg-mess-positive" aria-hidden="true" />
+                  Live updates active
                 </span>
               </div>
 
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
-                <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-4">
-                  <span className="text-xs font-semibold text-indigo-700 uppercase">
-                    Now Serving
-                  </span>
-                  <div className="mt-2 text-2xl font-black text-indigo-900">
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="rounded-xl border border-mess-border bg-mess-bg/60 p-4">
+                  <span className="text-xs font-medium text-mess-inkMuted">Now serving</span>
+                  <div className="mt-2 text-2xl font-medium font-mono tabular-nums text-mess-ink">
                     {liveQueueBoard?.currentlyServing && liveQueueBoard.currentlyServing.length > 0
                       ? liveQueueBoard.currentlyServing
                           .map((s) => `#${s.sequenceNumber}`)
                           .join(', ')
-                      : 'None (Counter Free)'}
+                      : 'Counter free'}
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-4">
-                  <span className="text-xs font-semibold text-amber-700 uppercase">
-                    Students in Line
+                <div className="rounded-xl border border-mess-border bg-mess-bg/60 p-4">
+                  <span className="text-xs font-medium text-mess-inkMuted">
+                    Students in line
                   </span>
-                  <div className="mt-2 text-2xl font-black text-amber-900">
+                  <div className="mt-2 text-2xl font-medium font-mono tabular-nums text-mess-ink">
                     {liveQueueBoard?.totalWaitingCount || 0}
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-4">
-                  <span className="text-xs font-semibold text-emerald-700 uppercase">
-                    Meals Served Today
+                <div className="rounded-xl border border-mess-border bg-mess-bg/60 p-4">
+                  <span className="text-xs font-medium text-mess-inkMuted">
+                    Meals served today
                   </span>
-                  <div className="mt-2 text-2xl font-black text-emerald-900">
+                  <div className="mt-2 text-2xl font-medium font-mono tabular-nums text-mess-positiveText">
                     {liveQueueBoard?.servedCount || 0}
                   </div>
                 </div>
@@ -813,6 +926,7 @@ export default function StudentBookingPage() {
             </div>
           </div>
         )}
+
         {/* Student Feedback Dialog */}
         {feedbackModalBooking && (
           <FeedbackModal
@@ -833,13 +947,12 @@ export default function StudentBookingPage() {
             onSuccess={() => {
               setFeedback({
                 type: 'success',
-                message: 'Thank you! Your meal feedback has been recorded.',
+                message: 'Your meal feedback has been recorded',
               });
             }}
           />
         )}
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }
-
